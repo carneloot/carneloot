@@ -107,10 +107,30 @@ export const footer = mono.pipe(
 	),
 	Style.when(narrow, { flexDirection: 'column', alignItems: 'start', gap: 0 }),
 );
-export const footerLink = Style.make({
+export const socials = Style.make({
+	listStyle: 'none',
+	padding: 0,
+	display: 'flex',
+	// Pull the 44px hit areas out so the 18px icons line up with the page edge.
+	marginRight: -13,
+}).pipe(Style.when(narrow, { marginRight: 0, marginLeft: -13 }));
+export const socialLink = Style.make({
+	width: 44,
+	height: 44,
 	display: 'inline-flex',
 	alignItems: 'center',
-	minHeight: 44,
+	justifyContent: 'center',
+	borderRadius: 99,
+	color: mute,
+}).pipe(
+	Style.when(When.motionSafe, { transition: 'color 150ms ease-out' }),
+	Style.when(hover, { color: ink }),
+	Style.when(When.focusVisible, { outlineOffset: -2 }),
+);
+export const socialIcon = Style.make({
+	width: 18,
+	height: 18,
+	fill: 'currentColor',
 });
 export const dialog = Style.make({
 	padding: 0,

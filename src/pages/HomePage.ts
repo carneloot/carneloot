@@ -4,7 +4,7 @@ import { css } from '@pleat/ui';
 import { Schema, Stream } from 'effect';
 
 import { CapabilityRow } from '../components/CapabilityRow.ts';
-import { github, rows } from '../data/home.ts';
+import { github, rows, socials } from '../data/home.ts';
 import { mono } from '../styles/shared.ts';
 import * as styles from './HomePage.styles.ts';
 
@@ -133,15 +133,36 @@ export const HomePage = Html.component({
 						),
 					),
 				),
-				h.footer
-					.pipe(css(styles.footer))
-					.children(
-						h.span('Matheus Carnelutt · carneloot'),
-						h.a
-							.pipe(css(styles.footerLink))
-							.attrs({ href: github, target: '_blank', rel: 'noopener' })
-							.children('More on GitHub ↗'),
-					),
+				h.footer.pipe(css(styles.footer)).children(
+					h.span('Matheus Carnelutt · carneloot'),
+					h.ul
+						.pipe(css(styles.socials))
+						.attr('aria-label', 'Elsewhere')
+						.children(
+							socials.map((social) =>
+								h.li.children(
+									h.a
+										.pipe(css(styles.socialLink))
+										.attrs({
+											href: social.url,
+											target: '_blank',
+											rel: 'me noopener',
+											'aria-label': social.name,
+											title: social.name,
+										})
+										.children(
+											h.svg
+												.pipe(css(styles.socialIcon))
+												.attrs({
+													viewBox: '0 0 24 24',
+													'aria-hidden': 'true',
+												})
+												.children(h.path.attr('d', social.icon)),
+										),
+								),
+							),
+						),
+				),
 				h.dialog
 					.pipe(css(styles.dialog))
 					.attrs({
