@@ -157,4 +157,4 @@ export const aboutLink = Style.make({
 	background: ink,
 	color: 'white',
 	textDecoration: 'none',
-});
+}).pipe(Style.when(hover, { background: 'oklch(0.28 0.01 260)' }));

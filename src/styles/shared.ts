@@ -22,11 +22,12 @@ Global.fontFace({
 Global.fontFace({
 	fontFamily: 'JetBrains Mono',
 	fontStyle: 'normal',
-	fontWeight: '400',
+	fontWeight: '400 800',
 	fontDisplay: 'swap',
 	src: 'url("/fonts/jetbrains-mono.woff2") format("woff2")',
 });
 Global.rule('*', { boxSizing: 'border-box' });
+Global.rule('html', { WebkitTapHighlightColor: 'transparent' });
 Global.rule('body', {
 	margin: 0,
 	font: `16px/1.5 ${sans}`,
@@ -35,11 +36,16 @@ Global.rule('body', {
 	color: ink,
 });
 Global.rule('h1, h2, h3, p, ul', { margin: 0 });
-Global.rule('h1, h2', { textWrap: 'balance' });
+Global.rule('h1, h2, h3', { textWrap: 'balance' });
 Global.rule('p', { textWrap: 'pretty' });
 Global.rule('button, summary, a', { touchAction: 'manipulation' });
 Global.rule('button', { font: 'inherit', color: 'inherit', cursor: 'pointer' });
 Global.rule('button:disabled', { cursor: 'default' });
+Global.rule(
+	'button',
+	{ transition: 'transform 160ms ease-out' },
+	{ when: When.motionSafe },
+);
 Global.rule(
 	'button:active:not(:disabled)',
 	{ transform: 'scale(0.97)' },
@@ -50,7 +56,8 @@ Global.rule(
 Global.rule('a', { color: 'inherit', textUnderlineOffset: 4 });
 Global.rule(
 	'button:focus-visible, summary:focus-visible, a:focus-visible, pre:focus-visible',
-	{ outline: '2px solid currentColor', outlineOffset: 3 },
+	// Ink, not currentColor: white-text buttons would otherwise draw a white ring on the light page.
+	{ outline: `2px solid ${ink}`, outlineOffset: 3 },
 );
 
 export const mono = Style.make({

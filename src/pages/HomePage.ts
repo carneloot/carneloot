@@ -144,7 +144,11 @@ export const HomePage = Html.component({
 					),
 				h.dialog
 					.pipe(css(styles.dialog))
-					.attrs({ id: 'detail', 'aria-labelledby': 'detail-title' })
+					.attrs({
+						id: 'detail',
+						'aria-labelledby': 'detail-title',
+						closedby: 'any',
+					})
 					.modal(model.aboutOpen)
 					.on('cancel', HomePageMessage.CancelledAbout(), {
 						preventDefault: true,

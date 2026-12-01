@@ -216,7 +216,7 @@ export const cta = Style.make({
 	color: 'white',
 	textDecoration: 'none',
 	fontSize: 14,
-});
+}).pipe(Style.when(hover, { background: 'oklch(0.28 0.01 260)' }));
 export const hint = Style.make({
 	position: 'fixed',
 	left: 0,

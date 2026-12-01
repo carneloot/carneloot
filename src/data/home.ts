@@ -67,7 +67,7 @@ export const rows = [
 		name: 'Infrastructure in code',
 		subtitle: 'Databases and deployments declared in TypeScript',
 		metadata: ['Alchemy · Cloudflare', 'Workers · D1'],
-		color: 'oklch(.6 .14 55)',
+		color: 'oklch(.56 .14 55)',
 		tint: 'oklch(.92 .05 70)',
 		hint: 'Real excerpt, abridged',
 		description:
