@@ -72,7 +72,15 @@ it.layer(TestHost.layer())('Server rendering', (it) => {
 					if (!(button instanceof HTMLButtonElement))
 						throw new Error('Missing theme button');
 					expect(button.disabled).toBe(false);
-					button.click();
+					// JSDOM has no View Transitions API; pointer selection must still work.
+					button.dispatchEvent(
+						new MouseEvent('click', {
+							bubbles: true,
+							detail: 1,
+							clientX: 137,
+							clientY: 80,
+						}),
+					);
 					yield* TestHost.settle;
 					expect(document.documentElement.style.colorScheme).toBe(scheme);
 					expect(localStorage.getItem('theme')).toBe(theme);

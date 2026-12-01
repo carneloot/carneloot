@@ -1,4 +1,4 @@
-import { Style, When } from '@pleat/core';
+import { Global, Style, When } from '@pleat/core';
 
 import {
 	border,
@@ -10,6 +10,12 @@ import {
 	surface,
 	wash,
 } from '../styles/shared.ts';
+
+Global.rule('::view-transition-old(root), ::view-transition-new(root)', {
+	animation: 'none',
+	mixBlendMode: 'normal',
+});
+Global.rule('::view-transition', { pointerEvents: 'none' });
 
 export const themeSlot = Style.make({
 	position: 'relative',

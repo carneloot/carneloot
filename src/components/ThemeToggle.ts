@@ -7,6 +7,9 @@ import * as styles from './ThemeToggle.styles.ts';
 
 const ThemeButton = Html.ref('ThemeButton', 'button');
 const ThemePreference = Schema.Literals(['light', 'dark', 'system']);
+const RevealOrigin = Schema.NullOr(
+	Schema.Struct({ x: Schema.Number, y: Schema.Number }),
+);
 const themeOptions = {
 	light: {
 		label: 'Light theme',
@@ -23,7 +26,7 @@ const themeOptions = {
 };
 const ThemeToggleMessage = UiSchema.TaggedEnum({
 	CompletedReadTheme: { theme: ThemePreference },
-	ClickedTheme: { theme: ThemePreference },
+	ClickedTheme: { theme: ThemePreference, origin: RevealOrigin },
 	HoveredTheme: {},
 	LeftTheme: {},
 	FocusedTheme: {},
@@ -55,17 +58,54 @@ const ObserveTheme = Mount.makeStream(
 );
 const ApplyTheme = Command.make(
 	'ApplyTheme',
-	{ args: { theme: ThemePreference } },
-	({ theme }) =>
-		Effect.sync(() => {
-			document.documentElement.dataset.theme = theme;
-			document.documentElement.style.colorScheme =
-				theme === 'system' ? 'light dark' : theme;
-			try {
-				localStorage.setItem('theme', theme);
-			} catch {
-				// The theme still works when the browser blocks storage.
+	{ args: { theme: ThemePreference, origin: RevealOrigin } },
+	({ theme, origin }) =>
+		Effect.gen(function* () {
+			const root = document.documentElement;
+			const apply = () => {
+				root.dataset.theme = theme;
+				root.style.colorScheme = theme === 'system' ? 'light dark' : theme;
+				try {
+					localStorage.setItem('theme', theme);
+				} catch {
+					// The theme still works when the browser blocks storage.
+				}
+			};
+			if (
+				!origin ||
+				root.dataset.theme === theme ||
+				typeof document.startViewTransition !== 'function' ||
+				matchMedia('(prefers-reduced-motion: reduce)').matches
+			) {
+				apply();
+				return Component.noop;
 			}
+			const radius = Math.hypot(
+				Math.max(origin.x, innerWidth - origin.x),
+				Math.max(origin.y, innerHeight - origin.y),
+			);
+			const transition = document.startViewTransition(apply);
+			yield* Effect.tryPromise(() => transition.ready).pipe(
+				Effect.match({
+					// A newer selection or a hidden tab can skip the reveal.
+					onFailure: () => undefined,
+					onSuccess: () =>
+						root.animate(
+							{
+								clipPath: [
+									`circle(0px at ${origin.x}px ${origin.y}px)`,
+									`circle(${radius}px at ${origin.x}px ${origin.y}px)`,
+								],
+							},
+							{
+								duration: 450,
+								easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+								pseudoElement: '::view-transition-new(root)',
+								fill: 'both',
+							},
+						),
+				}),
+			);
 			return Component.noop;
 		}),
 );
@@ -83,10 +123,10 @@ export const ThemeToggle = Html.component({
 	init: () => ({ theme: 'system', themeOpen: false, themeFocused: false }),
 	update: {
 		CompletedReadTheme: ($, { theme }) => $.evolve({ theme }),
-		ClickedTheme: ($, { theme }) =>
+		ClickedTheme: ($, { theme, origin }) =>
 			$.model.themeOpen
 				? $.evolve({ theme, themeOpen: false }).run(
-						ApplyTheme.make({ theme }),
+						ApplyTheme.make({ theme, origin }),
 						HtmlCommand.focus(ThemeButton.at(theme), () => Component.noop),
 					)
 				: $.evolve({ themeOpen: true }).run(
@@ -166,7 +206,12 @@ export const ThemeToggle = Html.component({
 								'aria-pressed': model.theme === theme ? 'true' : 'false',
 							})
 							.disabled(!h.props.ready)
-							.on('click', ThemeToggleMessage.ClickedTheme({ theme }))
+							.on('click', ({ x, y, pointerType }) =>
+								ThemeToggleMessage.ClickedTheme({
+									theme,
+									origin: pointerType ? { x, y } : null,
+								}),
+							)
 							.children(
 								h.svg
 									.pipe(css(styles.themeIcon))
