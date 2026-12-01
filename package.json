@@ -1,0 +1,33 @@
+{
+  "name": "carneloot-home",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@12.0.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "tsc --noEmit",
+    "test": "playwright test",
+    "plan": "alchemy plan --stage production",
+    "deploy": "pnpm check && alchemy deploy --stage production"
+  },
+  "devDependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.87",
+    "@effect/platform-bun": "4.1.6",
+    "@effect/platform-node": "4.1.6",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^22.20.7",
+    "alchemy": "2.0.0-beta.87",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@9a74c82",
+    "effect": "4.1.6"
+  }
+}

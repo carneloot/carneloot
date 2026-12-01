@@ -1,0 +1,8 @@
+allowBuilds:
+  workerd: true
+
+overrides:
+  # Keep Alchemy's SQL dependency on the site's pinned Effect release.
+  '@effect/sql-d1': 4.1.6
+  # Match the Cloudflare preset's exact peer requirement.
+  '@alchemy.run/cloudflare-runtime>unenv': 2.0.0-rc.24
