@@ -1,6 +1,17 @@
 import { UiSchema } from '@effect/ui';
 import { Html } from '@effect/ui/html';
+import { css } from '@pleat/ui';
 import { Schema } from 'effect';
+
+import {
+	demo,
+	demoButton,
+	demoMessage,
+	demoRow,
+	demoTag,
+	mono,
+} from '../styles/shared.ts';
+import * as styles from './StageMap.styles.ts';
 
 const singers = ['S1', 'S2', 'A1', 'A2', 'T1', 'T2', 'B1', 'B2'];
 const startingSeats = ['S1', '', 'A1', '', 'T1', 'B1', '', '', '', '', '', ''];
@@ -63,19 +74,19 @@ export const StageMap = Html.component({
 	},
 	view: (h, model) =>
 		h.div
-			.class('demo')
+			.pipe(css(demo))
 			.attr('id', 'stage-map')
 			.children(
 				h.div
-					.class('demo-tag mono')
+					.pipe(css(demoTag))
 					.children(
 						h.span('Simplified illustration'),
 						h.span('Not the Sheetz editor'),
 					),
-				h.div.class('sm-map').children(
+				h.div.pipe(css(styles.map)).children(
 					[2, 1, 0].map((row) =>
 						h.div
-							.class('sm-row')
+							.pipe(css(styles.row))
 							.key(String(row))
 							.children(
 								Array.from({ length: row + 3 }, (_, seat) => {
@@ -83,7 +94,7 @@ export const StageMap = Html.component({
 									const singer = model.seats[index];
 									return h.button
 										.key(String(index))
-										.class('seat', singer && 'on')
+										.pipe(css(singer ? styles.occupiedSeat : styles.seat))
 										.attrs({
 											type: 'button',
 											'data-seat': String(index),
@@ -104,18 +115,18 @@ export const StageMap = Html.component({
 							),
 					),
 					h.span
-						.class('sm-front mono')
+						.pipe(css(styles.audience))
 						.attr('aria-hidden', 'true')
 						.children('Audience'),
 				),
 				h.div
-					.class('sm-tray')
+					.pipe(css(styles.tray))
 					.attrs({ role: 'group', 'aria-label': 'Unplaced singers' })
 					.children(
 						singers.map((singer) =>
 							h.button
 								.key(singer)
-								.class('chip')
+								.pipe(css(styles.chip))
 								.attrs({
 									type: 'button',
 									'data-chip': singer,
@@ -129,7 +140,7 @@ export const StageMap = Html.component({
 								.children(singer),
 						),
 						h.span
-							.class('mono')
+							.pipe(css(styles.everyonePlaced))
 							.attr('id', 'all-placed')
 							.attr(
 								'hidden',
@@ -140,29 +151,32 @@ export const StageMap = Html.component({
 							.children('Everyone is placed.'),
 					),
 				h.div
-					.class('legend mono')
+					.pipe(css(styles.legend))
 					.attr('aria-hidden', 'true')
 					.children(
 						['Soprano', 'Alto', 'Tenor', 'Bass'].map((voice) =>
-							h.span.children(h.i.attr('data-voice', voice[0]), voice),
+							h.span.children(
+								h.i.pipe(css(styles.dot)).attr('data-voice', voice[0]),
+								voice,
+							),
 						),
 					),
 				h.div
-					.class('demo-row')
+					.pipe(css(demoRow))
 					.children(
 						h.p
-							.class('demo-msg mono')
+							.pipe(css(demoMessage))
 							.attrs({ id: 'sm-msg', 'aria-live': 'polite' })
 							.children(model.message),
 						h.button
-							.class('demo-btn')
+							.pipe(css(demoButton))
 							.attrs({ id: 'sm-reset', type: 'button' })
 							.disabled(!h.props.ready)
 							.on('click', StageMapMessage.ClickedReset())
 							.children('Reset'),
 					),
 				h.p
-					.class('mono')
+					.pipe(css(mono))
 					.attr('hidden', h.props.ready ? '' : undefined)
 					.children('Enable JavaScript to try the stage-map illustration.'),
 			),

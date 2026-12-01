@@ -18,6 +18,8 @@
 	},
 	"dependencies": {
 		"@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@9a74c82",
+		"@pleat/core": "file:vendor/pleat/a732e0b1a264ea45f9e538d51ee2aa1c29842e09/pleat-core-0.2.0.tgz",
+		"@pleat/ui": "file:vendor/pleat/a732e0b1a264ea45f9e538d51ee2aa1c29842e09/pleat-ui-0.2.0.tgz",
 		"effect": "4.1.6"
 	},
 	"devDependencies": {
@@ -28,7 +30,7 @@
 		"@oxlint/plugins": "1.86.0",
 		"@types/node": "^22.20.7",
 		"alchemy": "2.0.0-beta.87",
-		"happy-dom": "21.0.4",
+		"jsdom": "31.0.1",
 		"oxfmt": "0.71.0",
 		"oxlint": "1.86.0",
 		"typescript": "^5.9.3",

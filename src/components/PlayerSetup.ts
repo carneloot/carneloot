@@ -1,6 +1,17 @@
 import { Component, UiSchema } from '@effect/ui';
 import { Html, HtmlCommand } from '@effect/ui/html';
+import { css } from '@pleat/ui';
 import { Schema } from 'effect';
+
+import {
+	demo,
+	demoMessage,
+	demoRow,
+	demoTag,
+	mono,
+	muted,
+} from '../styles/shared.ts';
+import * as styles from './PlayerSetup.styles.ts';
 
 const players = ['A', 'B', 'C', 'D'];
 const PlayerControl = Html.ref('PlayerControl', 'button');
@@ -42,23 +53,24 @@ export const PlayerSetup = Html.component({
 	},
 	view: (h, model) =>
 		h.div
-			.class('demo')
+			.pipe(css(demo))
 			.attr('id', 'player-setup')
 			.children(
 				h.div
-					.class('demo-tag mono')
+					.pipe(css(demoTag))
 					.children(
 						h.span('Simplified illustration'),
 						h.span('Modelled on the Mistborn companion’s setup'),
 					),
-				h.div.class('demo-row').children(
-					h.span.class('mono muted').children('Players'),
+				h.div.pipe(css(demoRow)).children(
+					h.span.pipe(css(mono, muted)).children('Players'),
 					h.div
-						.class('seg')
+						.pipe(css(styles.segment))
 						.attrs({ role: 'group', 'aria-label': 'Number of players' })
 						.children(
 							[2, 3, 4].map((count) =>
 								h.button
+									.pipe(css(styles.count))
 									.attrs({
 										type: 'button',
 										'data-pn': String(count),
@@ -72,17 +84,19 @@ export const PlayerSetup = Html.component({
 						),
 				),
 				h.ol
-					.class('pl')
+					.pipe(css(styles.list))
 					.attrs({ id: 'pl', 'aria-label': 'Turn order' })
 					.children(
 						model.order.map((player, index) =>
 							h.li
+								.pipe(css(styles.player))
 								.key(player)
 								.attr('data-pl', player)
 								.children(
 									h.span.children(`Player ${player}`),
 									([-1, 1] as const).map((direction) =>
 										h.button
+											.pipe(css(styles.move))
 											.ref(PlayerControl.at(`${player}:${direction}`))
 											.attrs({
 												type: 'button',
@@ -107,11 +121,11 @@ export const PlayerSetup = Html.component({
 						),
 					),
 				h.p
-					.class('demo-msg mono')
+					.pipe(css(demoMessage))
 					.attrs({ id: 'pl-msg', 'aria-live': 'polite' })
 					.children(`Turn order: ${model.order.join(', ')}.`),
 				h.p
-					.class('mono')
+					.pipe(css(mono))
 					.attr('hidden', h.props.ready ? '' : undefined)
 					.children('Enable JavaScript to try the player setup.'),
 			),

@@ -1,9 +1,12 @@
 import { Component, Subscription, UiSchema } from '@effect/ui';
 import { Html, HtmlCommand } from '@effect/ui/html';
+import { css } from '@pleat/ui';
 import { Schema, Stream } from 'effect';
 
 import { CapabilityRow } from '../components/CapabilityRow.ts';
 import { github, rows } from '../data/home.ts';
+import { mono } from '../styles/shared.ts';
+import * as styles from './HomePage.styles.ts';
 
 const AboutLink = Html.ref('AboutLink', 'a');
 const HomePageMessage = UiSchema.TaggedEnum({
@@ -46,40 +49,47 @@ export const HomePage = Html.component({
 	],
 	view: (h, model) =>
 		h.div
-			.class('page ix')
+			.pipe(css(styles.page))
 			.attr('data-ready', String(model.ready))
 			.children(
 				h.a
-					.class('skip-link')
+					.pipe(css(styles.skipLink))
 					.attr('href', '#main')
 					.children('Skip to content'),
-				h.header.class('topnav').children(
+				h.header.pipe(css(styles.topnav)).children(
 					h.a
-						.class('brand')
+						.pipe(css(styles.brand))
 						.attrs({ href: '/', 'aria-label': 'carneloot home' })
 						.children('carneloot'),
-					h.nav.attr('aria-label', 'Personal links').children(
-						h.a
-							.ref(AboutLink)
-							.attrs({ href: '#detail', 'data-about': '' })
-							.on('click', HomePageMessage.ClickedAbout(), {
-								preventDefault: true,
-							})
-							.children('About'),
-						h.a
-							.attrs({ href: github, target: '_blank', rel: 'noopener' })
-							.children('GitHub ↗'),
-					),
+					h.nav
+						.pipe(css(styles.nav))
+						.attr('aria-label', 'Personal links')
+						.children(
+							h.a
+								.pipe(css(styles.navLink))
+								.ref(AboutLink)
+								.attrs({ href: '#detail', 'data-about': '' })
+								.on('click', HomePageMessage.ClickedAbout(), {
+									preventDefault: true,
+								})
+								.children('About'),
+							h.a
+								.pipe(css(styles.navLink))
+								.attrs({ href: github, target: '_blank', rel: 'noopener' })
+								.children('GitHub ↗'),
+						),
 				),
 				h.main.attr('id', 'main').children(
 					h.div
-						.class('ix-lead')
+						.pipe(css(styles.lead))
 						.children(
-							h.h1(
-								'I’m Matheus. I build software, mostly in TypeScript. Right now, I’m working on Sheetz.',
-							),
+							h.h1
+								.pipe(css(styles.title))
+								.children(
+									'I’m Matheus. I build software, mostly in TypeScript. Right now, I’m working on Sheetz.',
+								),
 							h.p
-								.class('mono')
+								.pipe(css(styles.location))
 								.children(
 									'Londrina, Brazil',
 									h.br,
@@ -88,14 +98,15 @@ export const HomePage = Html.component({
 						),
 					h.section.attr('aria-labelledby', 'building-heading').children(
 						h.div
-							.class('ix-sec mono')
+							.pipe(css(styles.section))
 							.children(
 								h.h2
+									.pipe(css(styles.sectionTitle))
 									.attr('id', 'building-heading')
 									.children('What I’m building'),
 								h.span('Choir software'),
 							),
-						h.ul.class('ix-list').children(
+						h.ul.pipe(css(styles.list)).children(
 							CapabilityRow(h, {
 								key: 'sheetz',
 								props: { index: 0, ready: model.ready },
@@ -104,14 +115,15 @@ export const HomePage = Html.component({
 					),
 					h.section.attr('aria-labelledby', 'capabilities-heading').children(
 						h.div
-							.class('ix-sec mono')
+							.pipe(css(styles.section))
 							.children(
 								h.h2
+									.pipe(css(styles.sectionTitle))
 									.attr('id', 'capabilities-heading')
 									.children('What else I build'),
 								h.span('Demos, code and screenshots'),
 							),
-						h.ul.class('ix-list').children(
+						h.ul.pipe(css(styles.list)).children(
 							rows.slice(1).map((row, index) =>
 								CapabilityRow(h, {
 									key: row.id,
@@ -122,14 +134,16 @@ export const HomePage = Html.component({
 					),
 				),
 				h.footer
-					.class('ix-foot mono')
+					.pipe(css(styles.footer))
 					.children(
 						h.span('Matheus Carnelutt · carneloot'),
 						h.a
+							.pipe(css(styles.footerLink))
 							.attrs({ href: github, target: '_blank', rel: 'noopener' })
 							.children('More on GitHub ↗'),
 					),
 				h.dialog
+					.pipe(css(styles.dialog))
 					.attrs({ id: 'detail', 'aria-labelledby': 'detail-title' })
 					.modal(model.aboutOpen)
 					.on('cancel', HomePageMessage.CancelledAbout(), {
@@ -137,10 +151,11 @@ export const HomePage = Html.component({
 					})
 					.on('close', HomePageMessage.ClosedAbout())
 					.children(
-						h.div.class('dl').children(
-							h.div.class('dl-head').children(
-								h.span.class('mono').children('About'),
+						h.div.pipe(css(styles.dialogBody)).children(
+							h.div.pipe(css(styles.dialogHead)).children(
+								h.span.pipe(css(mono)).children('About'),
 								h.button
+									.pipe(css(styles.close))
 									.attrs({
 										type: 'button',
 										id: 'close-detail',
@@ -149,11 +164,17 @@ export const HomePage = Html.component({
 									.on('click', HomePageMessage.ClickedCloseAbout())
 									.children('×'),
 							),
-							h.h2.attr('id', 'detail-title').children('Hi, I’m Matheus.'),
-							h.p(
-								'I’m Matheus Carnelutt, a software engineer in Londrina, Brazil. Outside work, I’m building Sheetz and a few smaller tools.',
-							),
+							h.h2
+								.pipe(css(styles.aboutTitle))
+								.attr('id', 'detail-title')
+								.children('Hi, I’m Matheus.'),
+							h.p
+								.pipe(css(styles.aboutText))
+								.children(
+									'I’m Matheus Carnelutt, a software engineer in Londrina, Brazil. Outside work, I’m building Sheetz and a few smaller tools.',
+								),
 							h.a
+								.pipe(css(styles.aboutLink))
 								.attrs({ href: github, target: '_blank', rel: 'noopener' })
 								.children('Find me on GitHub ↗'),
 						),

@@ -1,6 +1,17 @@
 import { Subscription, UiSchema } from '@effect/ui';
 import { Html, HtmlSubscription } from '@effect/ui/html';
+import { css } from '@pleat/ui';
 import { Effect, Schema, Stream } from 'effect';
+
+import {
+	demo,
+	demoMessage,
+	demoRow,
+	demoTag,
+	mono,
+	solidButton,
+} from '../styles/shared.ts';
+import * as styles from './BotFlow.styles.ts';
 
 const steps = [
 	['Feeding logged from Telegram', 'grammY handles the message'],
@@ -58,33 +69,42 @@ export const BotFlow = Html.component({
 	],
 	view: (h, model) =>
 		h.div
-			.class('demo')
+			.pipe(css(demo))
 			.attr('id', 'bot-flow')
 			.children(
 				h.div
-					.class('demo-tag mono')
+					.pipe(css(demoTag))
 					.children(
 						h.span('Simplified illustration'),
 						h.span('Sample run · no real chat data'),
 					),
 				h.ol
-					.class('flow')
+					.pipe(css(styles.list))
 					.attr('id', 'flow')
 					.children(
 						steps.map(([label, technology], index) =>
 							h.li
-								.class(index <= model.progress && 'on')
+								.pipe(
+									css(styles.step, index <= model.progress && styles.completed),
+								)
 								.children(
 									h.span.children(
-										h.b(label),
-										h.span.class('mono').children(technology),
+										h.b
+											.pipe(
+												css(
+													styles.label,
+													index <= model.progress && styles.completedLabel,
+												),
+											)
+											.children(label),
+										h.span.pipe(css(styles.technology)).children(technology),
 									),
 								),
 						),
 					),
-				h.div.class('demo-row').children(
+				h.div.pipe(css(demoRow)).children(
 					h.p
-						.class('demo-msg mono')
+						.pipe(css(demoMessage))
 						.attrs({ id: 'flow-msg', 'aria-live': 'polite' })
 						.children(
 							model.progress === steps.length - 1
@@ -94,14 +114,14 @@ export const BotFlow = Html.component({
 									: 'Nothing logged yet.',
 						),
 					h.button
-						.class('demo-btn solid')
+						.pipe(css(solidButton))
 						.attrs({ id: 'flow-go', type: 'button' })
 						.disabled(!h.props.ready)
 						.on('click', BotFlowMessage.ClickedLogFeeding())
 						.children('Log a feeding'),
 				),
 				h.p
-					.class('mono')
+					.pipe(css(mono))
 					.attr('hidden', h.props.ready ? '' : undefined)
 					.children('Enable JavaScript to run the sample.'),
 			),
