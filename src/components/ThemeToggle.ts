@@ -1,7 +1,7 @@
 import { Command, Component, Mount, UiSchema } from '@effect/ui';
 import { Html, HtmlCommand, HtmlSubscription } from '@effect/ui/html';
 import { css } from '@pleat/ui';
-import { Effect, Schema, Stream } from 'effect';
+import { Effect, Random, Schema, Stream } from 'effect';
 
 import * as styles from './ThemeToggle.styles.ts';
 
@@ -84,6 +84,30 @@ const ApplyTheme = Command.make(
 				Math.max(origin.x, innerWidth - origin.x),
 				Math.max(origin.y, innerHeight - origin.y),
 			);
+			const segments = 128;
+			const phaseOffset = yield* Random.nextBetween(0, Math.PI * 2);
+			const noise = yield* Effect.replicateEffect(
+				Random.nextBetween(-1, 1),
+				17,
+			);
+			const clipPaths = noise.map((jitter, frame) => {
+				const progress = frame / (noise.length - 1);
+				// Overscan the polygon so its final edges cover every corner.
+				const size = (radius / Math.cos(Math.PI / segments)) * progress;
+				const amplitude =
+					Math.min(14, size * 0.055) * Math.sin(Math.PI * progress);
+				const phase = progress * Math.PI * 1.5 + phaseOffset;
+				const points = Array.from({ length: segments }, (_, point) => {
+					const angle = (point / segments) * Math.PI * 2;
+					const wave =
+						Math.sin(angle * 5 + phase) +
+						0.35 * Math.sin(angle * 8 - phase) +
+						0.12 * jitter * Math.sin(angle * 13 + phase);
+					const distance = size + amplitude * wave;
+					return `${origin.x + Math.cos(angle) * distance}px ${origin.y + Math.sin(angle) * distance}px`;
+				}).join(',');
+				return `polygon(${points})`;
+			});
 			const transition = document.startViewTransition(apply);
 			yield* Effect.tryPromise(() => transition.ready).pipe(
 				Effect.match({
@@ -91,15 +115,10 @@ const ApplyTheme = Command.make(
 					onFailure: () => undefined,
 					onSuccess: () =>
 						root.animate(
-							{
-								clipPath: [
-									`circle(0px at ${origin.x}px ${origin.y}px)`,
-									`circle(${radius}px at ${origin.x}px ${origin.y}px)`,
-								],
-							},
+							{ clipPath: clipPaths },
 							{
 								duration: 450,
-								easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+								easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
 								pseudoElement: '::view-transition-new(root)',
 								fill: 'both',
 							},
