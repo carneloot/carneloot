@@ -9,6 +9,8 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
+Install [hk](https://hk.jdx.dev/) 1.58.1 and run `hk install` once per checkout to enable the Git hooks in `hk.pkl`, copied from Sheetz with `pnpm exec` in place of `bunx`. Pre-commit fixes formatting and lint issues in staged files while preserving unstaged changes. Run `hk run pre-commit --all --check` to check all files without applying fixes.
+
 ## Check the production build
 
 ```sh

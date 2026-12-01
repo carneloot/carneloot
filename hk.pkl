@@ -1,0 +1,19 @@
+amends "package://github.com/jdx/hk/releases/download/v1.58.1/hk@1.58.1#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v1.58.1/hk@1.58.1#/Builtins.pkl"
+
+local linters = new Mapping<String, Step> {
+  ["format"] = (Builtins.oxfmt) {
+    prefix = List("pnpm", "exec")
+  }
+  ["lint"] = (Builtins.ox_lint) {
+    prefix = List("pnpm", "exec")
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = linters
+  }
+}
