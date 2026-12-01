@@ -1,0 +1,6 @@
+services:
+  web:
+    command: pnpm dev --host 0.0.0.0 --port "$PORT" --strictPort
+    health: /
+    portal:
+      title: Personal website

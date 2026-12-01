@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+export PATH="$HOME/.local/bin:$PATH"
+mkdir -p "$HOME/.local/bin" .amp/in/orb-backup/downloads
+downloads="$PWD/.amp/in/orb-backup/downloads"
+
+echo 'Installing Node.js 24.23.0, matching the CI major version'
+if [[ "$(node --version)" != v24.23.0 ]]; then
+  curl --compressed -fsSL https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz \
+    -o "$downloads/node.tar.xz"
+  mkdir -p "$HOME/.local/share/node-v24.23.0"
+  tar -xJf "$downloads/node.tar.xz" --strip-components=1 -C "$HOME/.local/share/node-v24.23.0"
+  ln -sfn "$HOME/.local/share/node-v24.23.0/bin/node" "$HOME/.local/bin/node"
+fi
+
+echo 'Installing pnpm 12.0.0'
+if [[ "$(pnpm --version)" != 12.0.0 ]]; then
+  npm install --global --prefix "$HOME/.local" pnpm@12.0.0
+fi
+
+echo 'Installing hk 1.58.1 and Pkl 0.33.1'
+if ! command -v hk >/dev/null || [[ "$(hk --version)" != 'hk 1.58.1' ]]; then
+  curl --compressed -fsSL https://github.com/jdx/hk/releases/download/v1.58.1/hk-x86_64-unknown-linux-gnu.tar.gz \
+    -o "$downloads/hk.tar.gz"
+  tar -xzf "$downloads/hk.tar.gz" -C "$downloads" hk
+  install -m 755 "$downloads/hk" "$HOME/.local/bin/hk"
+fi
+if ! command -v pkl >/dev/null || [[ "$(pkl --version)" != 'Pkl 0.33.1 '* ]]; then
+  curl --compressed -fsSL https://github.com/apple/pkl/releases/download/0.33.1/pkl-linux-amd64 \
+    -o "$downloads/pkl"
+  install -m 755 "$downloads/pkl" "$HOME/.local/bin/pkl"
+fi
+
+echo 'Installing locked project dependencies'
+pnpm install --frozen-lockfile
+hk validate
+hk install
