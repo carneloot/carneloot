@@ -74,7 +74,7 @@ const ApplyTheme = Command.make(
 			if (
 				!origin ||
 				root.dataset.theme === theme ||
-				typeof document.startViewTransition !== 'function' ||
+				!document.startViewTransition ||
 				matchMedia('(prefers-reduced-motion: reduce)').matches
 			) {
 				apply();
