@@ -24,7 +24,12 @@
 			type="font/woff2"
 			crossorigin
 		/>
-		<link rel="stylesheet" href="/src/styles/site.css" />
+		<style>
+			/* Keep the native hidden contract stronger than component layout styles. */
+			[hidden] {
+				display: none !important;
+			}
+		</style>
 		<noscript
 			><style>
 				dialog#detail {

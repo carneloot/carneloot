@@ -19,7 +19,7 @@ pnpm build
 pnpm test
 ```
 
-The tests use Effect UI's `HtmlPlay`, `TestHost`, and media-query helpers with `@effect/vitest`. `TestClock` advances the reminder demo without real waits. A Happy DOM test checks server rendering and hydration. No browser download or preview server is needed.
+The tests use Effect UI's `HtmlPlay`, `TestHost`, and media-query helpers with `@effect/vitest`. `TestClock` advances the reminder demo without real waits. JSDOM checks server rendering, stylesheet adoption, and hydration. Happy DOM cannot parse the named cascade layers that Pleat requires. No browser download or preview server is needed.
 
 These tests cover component behavior, not CSS layout or browser-native details activation and modal focus trapping. Check those in a real browser when changing markup, styles, or keyboard interactions.
 
@@ -30,7 +30,13 @@ Run `pnpm lint:fix` and `pnpm format:fix` to apply fixes. The Oxlint 1.86.0 rule
 - Edit capability descriptions, technology lists, and links in `src/data/home.ts`.
 - Edit the introduction, layout, and About dialog in `src/pages/HomePage.ts`.
 - Edit rows in `src/components/CapabilityRow.ts` and demos in the other files in `src/components/`. Each Effect UI component owns its Model, Messages, update, and view.
-- Edit the shared styles in `src/styles/site.css`.
+- Edit component styles in the adjacent `*.styles.ts` files. Shared typography, demo styles, fonts, and resets live in `src/styles/shared.ts`.
+
+Pleat generates atomic CSS from `Style.make` and `Style.when`, applied with `.pipe(css(...))`. Keep style definitions outside views. Use `Var.bind` for continuously changing values such as the pointer hint's position. The native `[hidden]` safeguard and no-JavaScript overrides remain in `index.html` because they must override component styles.
+
+`withPleat(document)` in the server entry embeds critical CSS before hydration. The browser adopts that stylesheet and adds rules for new states as needed. Keep motion rules behind `When.motionSafe`; a plain reduced-motion media override can lose to Pleat's higher-ranked interaction and ancestor conditions.
+
+Pleat's packages are built from a pinned upstream commit and installed from checked-in archives. See [`vendor/pleat/README.md`](vendor/pleat/README.md) for provenance, checksums, and rebuild commands. A frozen install needs no Pleat checkout or build step.
 
 Vite and Effect UI's `HtmlServerVite` plugin prerender the whole page to `dist/`. `src/entry.server.ts` renders `HomePage` at build time, and `src/main.ts` hydrates the same component in the browser. The deployed site needs no server runtime. Its content, native disclosures, and About section remain readable without JavaScript.
 
