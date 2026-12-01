@@ -1,6 +1,16 @@
 import { Style, When } from '@pleat/core';
 
-import { hover, ink, mono, monoFont, mute, narrow } from '../styles/shared.ts';
+import {
+	hover,
+	ink,
+	inset,
+	mono,
+	monoFont,
+	mute,
+	narrow,
+	surface,
+	wash,
+} from '../styles/shared.ts';
 
 const voice = Style.empty.pipe(
 	Style.when(When.data('voice', 'S'), { '--voice': 'oklch(0.55 0.15 20)' }),
@@ -15,7 +25,7 @@ export const map = Style.make({
 	alignItems: 'center',
 	gap: 6,
 	padding: '12px 8px 30px',
-	background: 'oklch(0.975 0.003 250)',
+	background: inset,
 	borderRadius: 8,
 }).pipe(Style.when(narrow, { padding: '10px 0 28px', gap: 4 }));
 export const row = Style.make({
@@ -52,11 +62,12 @@ const circle = voice.pipe(
 export const seat = circle.pipe(
 	Style.merge(
 		Style.make({
-			border: '1px dashed oklch(0.16 0.01 260 / 0.35)',
-			background: 'white',
+			border:
+				'1px dashed light-dark(oklch(0.16 0.01 260 / 0.35), oklch(0.55 0.01 260))',
+			background: surface,
 		}),
 	),
-	Style.when(hover, { background: 'oklch(0.95 0.004 250)' }),
+	Style.when(hover, { background: wash }),
 );
 export const occupiedSeat = circle.pipe(
 	Style.merge(Style.make({ border: 0, background: 'var(--voice)' })),

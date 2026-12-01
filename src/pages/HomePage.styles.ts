@@ -4,10 +4,12 @@ import {
 	border,
 	hover,
 	ink,
+	inkHover,
 	mono,
 	monoFont,
 	mute,
 	narrow,
+	onInk,
 } from '../styles/shared.ts';
 
 export const page = Style.make({
@@ -22,7 +24,7 @@ export const skipLink = Style.make({
 	padding: '12px 18px',
 	transform: 'translateY(-100%)',
 	background: ink,
-	color: 'white',
+	color: onInk,
 }).pipe(Style.when(When.focus, { transform: 'translateY(0)' }));
 export const topnav = Style.make({
 	maxWidth: 1200,
@@ -31,12 +33,18 @@ export const topnav = Style.make({
 	justifyContent: 'space-between',
 	alignItems: 'center',
 	gap: 16,
-});
+}).pipe(Style.when(narrow, { alignItems: 'start' }));
 export const nav = Style.make({
 	display: 'flex',
 	gap: 22,
 	alignItems: 'center',
-});
+}).pipe(
+	Style.when(narrow, {
+		display: 'grid',
+		gridTemplateColumns: 'auto auto',
+		gap: '8px 12px',
+	}),
+);
 export const navLink = Style.make({
 	minHeight: 44,
 	display: 'inline-flex',
@@ -139,7 +147,7 @@ export const dialog = Style.make({
 	maxWidth: 540,
 	maxHeight: 'calc(100dvh - 32px)',
 	width: 'calc(100% - 32px)',
-	background: 'oklch(0.99 0 0)',
+	background: 'light-dark(oklch(0.99 0 0), oklch(0.25 0.01 260))',
 	color: ink,
 	boxShadow: '0 24px 80px oklch(0.1 0.01 260 / 0.3)',
 }).pipe(
@@ -175,6 +183,6 @@ export const aboutLink = Style.make({
 	padding: '0 18px',
 	borderRadius: 99,
 	background: ink,
-	color: 'white',
+	color: onInk,
 	textDecoration: 'none',
-}).pipe(Style.when(hover, { background: 'oklch(0.28 0.01 260)' }));
+}).pipe(Style.when(hover, { background: inkHover }));

@@ -16,9 +16,91 @@ beforeEach(() => {
 	document.adoptedStyleSheets = [];
 	document.head.innerHTML = '';
 	document.body.innerHTML = '';
+	document.documentElement.removeAttribute('data-theme');
+	document.documentElement.style.colorScheme = '';
+	localStorage.clear();
 });
 
 it.layer(TestHost.layer())('Server rendering', (it) => {
+	it.effect(
+		'restores the saved theme control and persists theme changes after hydration',
+		() =>
+			Effect.gen(function* () {
+				const rendered = yield* HtmlServer.renderToHtml(
+					HomePage,
+					{},
+					{ budget: 0 },
+				);
+				document.body.innerHTML = rendered.html;
+				// The head bootstrap applies the saved preference before hydration.
+				document.documentElement.dataset.theme = 'dark';
+				document.documentElement.style.colorScheme = 'dark';
+				localStorage.setItem('theme', 'dark');
+				const root = yield* HtmlHydrate.hydrateEffect(
+					HomePage,
+					{},
+					document.body,
+					rendered.state,
+				).pipe(Effect.provide(BrowserHost.layer()));
+				yield* TestHost.settle;
+				yield* root.adopted;
+				const group = document.querySelector('[aria-label="Color theme"]');
+				expect(group?.querySelectorAll('button')).toHaveLength(3);
+				expect(
+					group
+						?.querySelector('[aria-pressed="true"]')
+						?.getAttribute('aria-label'),
+				).toBe('Dark theme');
+				expect(
+					group?.querySelectorAll('button[aria-hidden="true"]'),
+				).toHaveLength(2);
+				for (const [theme, label, scheme] of [
+					['light', 'Light theme', 'light'],
+					['system', 'System theme', 'light dark'],
+					['dark', 'Dark theme', 'dark'],
+				]) {
+					const trigger = group?.querySelector('[aria-pressed="true"]');
+					if (!(trigger instanceof HTMLButtonElement))
+						throw new Error('Missing theme trigger');
+					trigger.click();
+					yield* TestHost.settle;
+					expect(trigger.getAttribute('aria-expanded')).toBe('true');
+					expect(
+						group?.querySelectorAll('button[aria-hidden="true"]'),
+					).toHaveLength(0);
+					const button = group?.querySelector(`[aria-label="${label}"]`);
+					if (!(button instanceof HTMLButtonElement))
+						throw new Error('Missing theme button');
+					expect(button.disabled).toBe(false);
+					button.click();
+					yield* TestHost.settle;
+					expect(document.documentElement.style.colorScheme).toBe(scheme);
+					expect(localStorage.getItem('theme')).toBe(theme);
+					expect(button.getAttribute('aria-pressed')).toBe('true');
+					expect(button.getAttribute('aria-expanded')).toBe('false');
+					expect(document.activeElement).toBe(button);
+					expect(group?.querySelectorAll('[tabindex="-1"]')).toHaveLength(2);
+					expect(group?.querySelectorAll('[aria-pressed="true"]')).toHaveLength(
+						1,
+					);
+				}
+				const trigger = group?.querySelector('[aria-pressed="true"]');
+				if (!(trigger instanceof HTMLButtonElement))
+					throw new Error('Missing theme trigger');
+				trigger.click();
+				yield* TestHost.settle;
+				document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+				yield* TestHost.settle;
+				expect(trigger.getAttribute('aria-expanded')).toBe('false');
+				expect(document.activeElement).toBe(trigger);
+				trigger.click();
+				yield* TestHost.settle;
+				document.body.click();
+				yield* TestHost.settle;
+				expect(trigger.getAttribute('aria-expanded')).toBe('false');
+			}),
+	);
+
 	it.effect(
 		'ships readable content and disabled demos, then adopts the page during hydration',
 		() =>

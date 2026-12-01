@@ -5,10 +5,12 @@ import {
 	ease,
 	hover,
 	ink,
+	inkHover,
 	mono,
 	monoFont,
 	mute,
 	narrow,
+	onInk,
 	sans,
 } from '../styles/shared.ts';
 
@@ -29,7 +31,8 @@ Global.keyframes('level', {
 });
 
 export const row = Style.make({
-	borderBottom: '1px solid oklch(0.16 0.01 260 / 0.85)',
+	borderBottom:
+		'1px solid light-dark(oklch(0.16 0.01 260 / 0.85), oklch(0.55 0.01 260))',
 	scrollMarginTop: 16,
 }).pipe(Style.merge(Style.mark(disclosure)));
 export const head = Style.make({
@@ -53,7 +56,7 @@ export const head = Style.make({
 		content: "''",
 		position: 'absolute',
 		inset: 0,
-		background: tint,
+		background: `light-dark(${tint}, color-mix(in oklch, ${tint} 16%, oklch(0.18 0.01 260)))`,
 		transform: 'scaleX(0)',
 		transformOrigin: 'left',
 		zIndex: -1,
@@ -97,7 +100,11 @@ export const subtitle = Style.make({
 	marginTop: 2,
 }).pipe(Style.when(narrow, { fontSize: 14 }));
 export const metadata = mono.pipe(
-	Style.merge(Style.make({ color: 'oklch(0.35 0.01 260)' })),
+	Style.merge(
+		Style.make({
+			color: 'light-dark(oklch(0.35 0.01 260), oklch(0.8 0.01 260))',
+		}),
+	),
 	Style.when(narrow, { gridColumn: '2', gridRow: '2', fontSize: 11 }),
 );
 export const metadataLine = Style.make({ display: 'block' });
@@ -173,7 +180,7 @@ export const built = mono.pipe(
 			fontSize: 12.5,
 			lineHeight: 1.6,
 			maxWidth: '52ch',
-			color: 'oklch(0.32 0.01 260)',
+			color: 'light-dark(oklch(0.32 0.01 260), oklch(0.8 0.01 260))',
 		}),
 	),
 );
@@ -213,10 +220,10 @@ export const cta = Style.make({
 	padding: '0 18px',
 	borderRadius: 99,
 	background: ink,
-	color: 'white',
+	color: onInk,
 	textDecoration: 'none',
 	fontSize: 14,
-}).pipe(Style.when(hover, { background: 'oklch(0.28 0.01 260)' }));
+}).pipe(Style.when(hover, { background: inkHover }));
 export const hint = Style.make({
 	position: 'fixed',
 	left: 0,

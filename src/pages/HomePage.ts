@@ -4,6 +4,7 @@ import { css } from '@pleat/ui';
 import { Schema, Stream } from 'effect';
 
 import { CapabilityRow } from '../components/CapabilityRow.ts';
+import { ThemeToggle } from '../components/ThemeToggle.ts';
 import { github, rows, socials } from '../data/home.ts';
 import { mono } from '../styles/shared.ts';
 import * as styles from './HomePage.styles.ts';
@@ -65,6 +66,7 @@ export const HomePage = Html.component({
 						.pipe(css(styles.nav))
 						.attr('aria-label', 'Personal links')
 						.children(
+							ThemeToggle(h, { props: { ready: model.ready } }),
 							h.a
 								.pipe(css(styles.navLink))
 								.ref(AboutLink)

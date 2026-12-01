@@ -3,8 +3,18 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="color-scheme" content="light" />
-		<meta name="theme-color" content="#f9fafb" />
+		<meta name="color-scheme" content="light dark" />
+		<script>
+			try {
+				const theme = localStorage.getItem('theme');
+				if (theme === 'light' || theme === 'dark') {
+					document.documentElement.dataset.theme = theme;
+					document.documentElement.style.colorScheme = theme;
+				}
+			} catch {
+				// Fall back to the system theme when storage is unavailable.
+			}
+		</script>
 		<title>Matheus Carnelutt · carneloot</title>
 		<meta
 			name="description"
@@ -78,7 +88,8 @@
 					margin: 32px auto 0;
 					box-shadow: none;
 				}
-				#close-detail {
+				#close-detail,
+				[aria-label='Color theme'] {
 					display: none;
 				}
 			</style></noscript

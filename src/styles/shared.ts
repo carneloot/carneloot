@@ -3,9 +3,18 @@ import { Global, Style, When } from '@pleat/core';
 export const sans = "'DM Sans', Arial, sans-serif";
 export const monoFont = "'JetBrains Mono', monospace";
 export const ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
-export const ink = 'oklch(0.16 0.01 260)';
-export const mute = 'oklch(0.45 0.01 260)';
-export const border = 'oklch(0.16 0.01 260 / 0.18)';
+export const ink = 'light-dark(oklch(0.16 0.01 260), oklch(0.93 0.005 260))';
+export const mute = 'light-dark(oklch(0.45 0.01 260), oklch(0.74 0.01 260))';
+export const border =
+	'light-dark(oklch(0.16 0.01 260 / 0.18), oklch(0.39 0.01 260))';
+export const surface = 'light-dark(white, oklch(0.23 0.01 260))';
+export const inset = 'light-dark(oklch(0.975 0.003 250), oklch(0.19 0.01 260))';
+export const wash = 'light-dark(oklch(0.95 0.004 250), oklch(0.29 0.01 260))';
+export const hoverFill =
+	'light-dark(oklch(0.9 0.006 250), oklch(0.35 0.01 260))';
+export const onInk = 'light-dark(white, oklch(0.19 0.01 260))';
+export const inkHover =
+	'light-dark(oklch(0.28 0.01 260), oklch(0.83 0.01 260))';
 export const narrow = When.maxWidth('760px');
 export const hover = When.all(
 	When.media('(hover: hover) and (pointer: fine)'),
@@ -27,12 +36,15 @@ Global.fontFace({
 	src: 'url("/fonts/jetbrains-mono.woff2") format("woff2")',
 });
 Global.rule('*', { boxSizing: 'border-box' });
-Global.rule('html', { WebkitTapHighlightColor: 'transparent' });
+Global.rule('html', {
+	WebkitTapHighlightColor: 'transparent',
+	colorScheme: 'light dark',
+});
 Global.rule('body', {
 	margin: 0,
 	font: `16px/1.5 ${sans}`,
 	WebkitFontSmoothing: 'antialiased',
-	background: 'oklch(0.985 0.002 250)',
+	background: 'light-dark(oklch(0.985 0.002 250), oklch(0.18 0.01 260))',
 	color: ink,
 });
 Global.rule('h1, h2, h3, p, ul', { margin: 0 });
@@ -71,7 +83,7 @@ export const muted = Style.make({ color: mute });
 export const demo = Style.make({
 	border: `1px solid ${border}`,
 	borderRadius: 12,
-	background: 'white',
+	background: surface,
 	padding: 14,
 	display: 'grid',
 	gap: 12,
@@ -104,17 +116,15 @@ export const demoButton = Style.make({
 	border: `1px solid ${border}`,
 	background: 'none',
 	fontSize: 14,
-}).pipe(Style.when(hover, { background: 'oklch(0.16 0.01 260 / 0.06)' }));
+}).pipe(Style.when(hover, { background: wash }));
 export const solidButton = demoButton.pipe(
-	Style.merge(
-		Style.make({ background: ink, color: 'white', borderColor: ink }),
-	),
-	Style.when(hover, { background: 'oklch(0.28 0.01 260)' }),
+	Style.merge(Style.make({ background: ink, color: onInk, borderColor: ink })),
+	Style.when(hover, { background: inkHover }),
 );
 export const demoMessage = mono.pipe(
 	Style.merge(
 		Style.make({
-			color: 'oklch(0.35 0.01 260)',
+			color: 'light-dark(oklch(0.35 0.01 260), oklch(0.8 0.01 260))',
 			minHeight: '1.5em',
 		}),
 	),
