@@ -89,4 +89,6 @@ The workflow passes `--yes --no-input` to Alchemy, so it can create or upgrade t
 
 Use `pnpm run deploy` rather than `pnpm deploy`, which is pnpm's built-in package deployment command.
 
+The social preview image `public/og.png` is the `OgCard` component in `src/og/`, which reads the rows in `src/data/home.ts`. After changing it or the rows, run `node tools/og/render.ts` to render the PNG again; it needs `agent-browser`.
+
 Fonts are self-hosted with their licenses in `public/fonts/`. The Ledger screenshot retains its source and content credit in the figure caption.
