@@ -30,8 +30,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - run: pnpm lint
+      - run: pnpm format
       - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test
 
       - name: Deploy production

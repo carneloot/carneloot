@@ -13,12 +13,17 @@ pnpm dev
 
 ```sh
 pnpm check
+pnpm lint
+pnpm format
 pnpm build
-pnpm exec playwright install chromium
 pnpm test
 ```
 
-The browser tests start a temporary Vite preview server and stop it afterward. To use an existing Chromium installation, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its executable path.
+The tests use Effect UI's `HtmlPlay`, `TestHost`, and media-query helpers with `@effect/vitest`. `TestClock` advances the reminder demo without real waits. A Happy DOM test checks server rendering and hydration. No browser download or preview server is needed.
+
+These tests cover component behavior, not CSS layout or browser-native details activation and modal focus trapping. Check those in a real browser when changing markup, styles, or keyboard interactions.
+
+Run `pnpm lint:fix` and `pnpm format:fix` to apply fixes. The Oxlint 1.86.0 rules, vendored anti-slop plugins, and Oxfmt 0.71.0 settings come from [Sheetz commit 902f086](https://github.com/carneloot/sheetz/commit/902f0863ef9fc26ddb86fa821f10ea23177818ba). The configuration omits Sheetz's Tailwind stylesheet, Convex import group, and app-specific lint exceptions. The vendored plugins retain their upstream MIT license in `tools/oxlint/anti-slop/LICENSE`.
 
 ## Edit the page
 
@@ -65,7 +70,7 @@ The site uses `carneloot.com` as its Cloudflare Worker custom domain. The domain
 
 ## Deploy from GitHub Actions
 
-`.github/workflows/deploy.yml` deploys pushes to `main`. You can also run it manually from `main`. It installs the locked dependencies, type-checks the stack and site, builds the page, and runs the Playwright tests before deploying the `production` stage. Production runs share one concurrency group and do not cancel an in-progress deployment.
+`.github/workflows/deploy.yml` deploys pushes to `main`. You can also run it manually from `main`. It installs the locked dependencies, checks types, lint, and formatting, builds the page, and runs the browser-free Effect UI tests before deploying the `production` stage. Production runs share one concurrency group and do not cancel an in-progress deployment.
 
 Add these repository secrets in GitHub under **Settings > Secrets and variables > Actions**:
 

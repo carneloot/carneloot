@@ -1,0 +1,41 @@
+{
+	"$schema": "./node_modules/oxfmt/configuration_schema.json",
+	"semi": true,
+	"useTabs": true,
+	"tabWidth": 2,
+	"singleQuote": true,
+	"trailingComma": "all",
+	"arrowParens": "always",
+	"printWidth": 80,
+	"sortImports": {
+		"order": "asc",
+		"ignoreCase": true,
+		"newlinesBetween": true,
+		"groups": [
+			["builtin", "external"],
+			"internal",
+			["parent", "sibling", "index"],
+			"unknown"
+		]
+	},
+	"ignorePatterns": [
+		".amp/**",
+		".alchemy/**",
+		"test-results/**",
+		"playwright-report/**",
+		"node_modules/**",
+		"dist/**",
+		"build/**",
+		".react-router/**",
+		"**/convex/_generated/**",
+		"*.lock",
+		".env*",
+		"**/src/routeTree.gen.ts",
+		"convex.json",
+		".specs/**",
+		"docs/**",
+		"project.inlang",
+		"AGENTS.md",
+		".lalph/**"
+	]
+}
