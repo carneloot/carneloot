@@ -214,7 +214,7 @@ it.layer(Layer.merge(TestHost.layer(), TestMediaQueries.layer), {
 					)
 					.toHaveAttribute(
 						'href',
-						'https://github.com/carneloot/steam-organizer/blob/HEAD/alchemy.run.ts',
+						'https://github.com/carneloot/steam-organizer',
 					);
 				expect(play.root.all(Locator.tag('details'))).toHaveLength(5);
 			}),

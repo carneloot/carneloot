@@ -105,7 +105,7 @@ export const rows = [
 		links: [
 			{
 				name: 'Steam organizer source',
-				url: `${github}/steam-organizer/blob/HEAD/alchemy.run.ts`,
+				url: `${github}/steam-organizer`,
 				status: 'Private app · public source',
 			},
 			{ name: 'Sheetz', status: 'Private repository' },
