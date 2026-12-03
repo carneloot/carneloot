@@ -21,7 +21,10 @@ beforeEach(() => {
 	localStorage.clear();
 });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
+});
 
 it.layer(TestHost.layer())('Server rendering', (it) => {
 	it.effect('renders each locale without leaking it into another render', () =>
@@ -106,6 +109,63 @@ it.layer(TestHost.layer())('Server rendering', (it) => {
 				}),
 		);
 	}
+
+	it.effect(
+		'keeps hover cards dismissed when a queued move follows a leave',
+		() =>
+			Effect.gen(function* () {
+				vi.stubGlobal('matchMedia', (query: string) => ({
+					matches:
+						query ===
+						'(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+					addEventListener: () => {},
+					removeEventListener: () => {},
+				}));
+				const rendered = yield* HtmlServer.renderToHtml(
+					HomePage,
+					{},
+					{ budget: 0 },
+				);
+				document.head.innerHTML = withPleat((page) => page.head)(rendered);
+				document.body.innerHTML = rendered.html;
+				const root = yield* HtmlHydrate.hydrateEffect(
+					HomePage,
+					{},
+					document.body,
+					rendered.state,
+				).pipe(Effect.provide(BrowserHost.layer()));
+				yield* TestHost.settle;
+				yield* root.adopted;
+				const heading = document.querySelector('#sheetz summary');
+				const card = document.querySelector('#sheetz')?.nextElementSibling;
+				if (!heading || !card) throw new Error('Missing row or hover card');
+				heading.dispatchEvent(new PointerEvent('pointerenter'));
+				heading.dispatchEvent(
+					new PointerEvent('pointermove', { bubbles: true }),
+				);
+				yield* Effect.promise(
+					() =>
+						new Promise<void>((resolve) =>
+							requestAnimationFrame(() => resolve()),
+						),
+				);
+				yield* TestHost.settle;
+				expect(getComputedStyle(card).opacity).toBe('1');
+				// Both events occur before the host delivers its frame-coalesced move.
+				heading.dispatchEvent(
+					new PointerEvent('pointermove', { bubbles: true }),
+				);
+				heading.dispatchEvent(new PointerEvent('pointerleave'));
+				yield* Effect.promise(
+					() =>
+						new Promise<void>((resolve) =>
+							requestAnimationFrame(() => resolve()),
+						),
+				);
+				yield* TestHost.settle;
+				expect(getComputedStyle(card).opacity).toBe('0');
+			}),
+	);
 
 	it.effect(
 		'restores the saved theme control and persists theme changes after hydration',

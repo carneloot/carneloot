@@ -15,6 +15,7 @@ import { StageMap } from './StageMap.ts';
 
 const CapabilityRowMessage = UiSchema.TaggedEnum({
 	ToggledRow: { open: Schema.Boolean },
+	EnteredPointer: {},
 	MovedPointer: { x: Schema.Number, y: Schema.Number },
 	LeftPointer: {},
 	ScrolledPage: {},
@@ -28,17 +29,27 @@ export const CapabilityRow = Html.component({
 		open: Schema.Boolean,
 		hint: Schema.Boolean,
 		hover: Schema.Boolean,
+		inside: Schema.Boolean,
 		x: Schema.Number,
 		y: Schema.Number,
 	}),
 	message: CapabilityRowMessage,
 	reads: { provider: I18nProvider },
 }).make({
-	init: () => ({ open: false, hint: false, hover: false, x: 0, y: 0 }),
+	init: () => ({
+		open: false,
+		hint: false,
+		hover: false,
+		inside: false,
+		x: 0,
+		y: 0,
+	}),
 	update: {
 		ToggledRow: ($, { open }) => $.evolve({ open }),
-		MovedPointer: ($, { x, y }) => $.evolve({ hint: $.model.hover, x, y }),
-		LeftPointer: ($) => $.evolve({ hint: false }),
+		EnteredPointer: ($) => $.evolve({ inside: true }),
+		MovedPointer: ($, { x, y }) =>
+			$.evolve({ hint: $.model.hover && $.model.inside, x, y }),
+		LeftPointer: ($) => $.evolve({ inside: false, hint: false }),
 		ScrolledPage: ($) => $.evolve({ hint: false }),
 		ChangedHoverSupport: ($, { enabled }) =>
 			$.evolve({ hover: enabled, hint: false }),
@@ -72,6 +83,7 @@ export const CapabilityRow = Html.component({
 					h.summary
 						.pipe(css(styles.head))
 						.attr('data-ix', String(index))
+						.on('pointerenter', CapabilityRowMessage.EnteredPointer())
 						.on('pointermove', ({ x, y }) =>
 							CapabilityRowMessage.MovedPointer({ x, y }),
 						)
