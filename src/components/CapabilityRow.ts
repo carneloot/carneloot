@@ -5,9 +5,11 @@ import { css } from '@pleat/ui';
 import { Schema, Stream } from 'effect';
 
 import { rows } from '../data/home.ts';
+import { m } from '../paraglide/messages.js';
 import { mono } from '../styles/shared.ts';
 import { BotFlow } from './BotFlow.ts';
 import * as styles from './CapabilityRow.styles.ts';
+import { I18nProvider } from './I18nProvider.ts';
 import { PlayerSetup } from './PlayerSetup.ts';
 import { StageMap } from './StageMap.ts';
 
@@ -30,6 +32,7 @@ export const CapabilityRow = Html.component({
 		y: Schema.Number,
 	}),
 	message: CapabilityRowMessage,
+	reads: { provider: I18nProvider },
 }).make({
 	init: () => ({ open: false, hint: false, hover: false, x: 0, y: 0 }),
 	update: {
@@ -57,7 +60,8 @@ export const CapabilityRow = Html.component({
 	],
 	view: (h, model) => {
 		const { index, ready } = h.props;
-		const row = rows[index];
+		const { locale } = h.reads.provider;
+		const row = rows(locale)[index];
 		return h.li.children(
 			h.details
 				.pipe(css(styles.row, Var.bind(styles.tint, row.tint)))
@@ -105,7 +109,9 @@ export const CapabilityRow = Html.component({
 								h.p
 									.pipe(css(styles.built))
 									.children(
-										h.b.pipe(css(styles.builtLabel)).children('Built with'),
+										h.b
+											.pipe(css(styles.builtLabel))
+											.children(m.built_with({}, { locale })),
 										` ${row.technologies}`,
 									),
 								index === 0
@@ -153,8 +159,7 @@ export const CapabilityRow = Html.component({
 										.pipe(css(styles.code))
 										.attrs({
 											tabindex: '0',
-											'aria-label':
-												'Abridged excerpt from steam-organizer alchemy.run.ts',
+											'aria-label': m.code_excerpt({}, { locale }),
 										})
 										.children(
 											h.code
@@ -195,13 +200,11 @@ export const CapabilityRow = Html.component({
 											height: '550',
 											loading: 'lazy',
 											decoding: 'async',
-											alt: 'Equipment checklist from the Wayfarer’s Ledger Light Cleric guide: item cards with rarity, map location, how to obtain each item and a checkbox.',
+											alt: m.ledger_alt({}, { locale }),
 										}),
 										h.figcaption
 											.pipe(css(styles.caption))
-											.children(
-												'Screenshot of bg3.carneloot.com, November 2026. Build content credited on the site to Hack the Minotaur; I built the guide site.',
-											),
+											.children(m.ledger_caption({}, { locale })),
 									),
 							),
 						),

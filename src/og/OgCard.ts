@@ -17,48 +17,44 @@ export const OgCard = Html.component({
 	init: () => ({}),
 	update: {},
 	view: (h) =>
-		h.div
-			.pipe(css(styles.card))
-			.children(
-				h.header
-					.pipe(css(styles.header))
-					.children(
-						h.span.pipe(css(styles.brand)).children('carneloot'),
-						h.span('Londrina, Brazil'),
-					),
-				h.h1
-					.pipe(css(styles.title))
-					.children('I’m Matheus. I build software, mostly in TypeScript.'),
-				h.ul
-					.pipe(css(styles.list))
-					.children(
-						rows
-							.slice(1)
-							.map((row, index) =>
-								h.li
-									.pipe(
-										css(
-											styles.row,
-											Var.bind(
-												styles.tint,
-												row.id === highlighted ? row.tint : 'transparent',
-											),
-										),
-									)
+		h.div.pipe(css(styles.card)).children(
+			h.header
+				.pipe(css(styles.header))
+				.children(
+					h.span.pipe(css(styles.brand)).children('carneloot'),
+					h.span('Londrina, Brazil'),
+				),
+			h.h1
+				.pipe(css(styles.title))
+				.children('I’m Matheus. I build software, mostly in TypeScript.'),
+			h.ul.pipe(css(styles.list)).children(
+				rows('en')
+					.slice(1)
+					.map((row, index) =>
+						h.li
+							.pipe(
+								css(
+									styles.row,
+									Var.bind(
+										styles.tint,
+										row.id === highlighted ? row.tint : 'transparent',
+									),
+								),
+							)
+							.children(
+								h.span
+									.pipe(css(styles.number))
+									.children(String(index + 1).padStart(2, '0')),
+								h.span.pipe(css(styles.name)).children(row.name),
+								h.span
+									.pipe(css(styles.metadata))
 									.children(
-										h.span
-											.pipe(css(styles.number))
-											.children(String(index + 1).padStart(2, '0')),
-										h.span.pipe(css(styles.name)).children(row.name),
-										h.span
-											.pipe(css(styles.metadata))
-											.children(
-												row.metadata.map((line) =>
-													h.span.pipe(css(styles.metadataLine)).children(line),
-												),
-											),
+										row.metadata.map((line) =>
+											h.span.pipe(css(styles.metadataLine)).children(line),
+										),
 									),
 							),
 					),
 			),
+		),
 });

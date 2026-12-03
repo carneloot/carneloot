@@ -26,6 +26,7 @@
 		"node_modules/**",
 		"dist/**",
 		"build/**",
+		"src/paraglide/**",
 		".react-router/**",
 		"**/convex/_generated/**",
 		"*.lock",

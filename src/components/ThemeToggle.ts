@@ -3,6 +3,8 @@ import { Html, HtmlCommand, HtmlSubscription } from '@effect/ui/html';
 import { css } from '@pleat/ui';
 import { Effect, Random, Schema, Stream } from 'effect';
 
+import { m } from '../paraglide/messages.js';
+import { I18nProvider } from './I18nProvider.ts';
 import * as styles from './ThemeToggle.styles.ts';
 
 const ThemeButton = Html.ref('ThemeButton', 'button');
@@ -12,15 +14,15 @@ const RevealOrigin = Schema.NullOr(
 );
 const themeOptions = {
 	light: {
-		label: 'Light theme',
+		label: m.theme_light,
 		icon: 'M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
 	},
 	dark: {
-		label: 'Dark theme',
+		label: m.theme_dark,
 		icon: 'M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z',
 	},
 	system: {
-		label: 'System theme',
+		label: m.theme_system,
 		icon: 'M4 4h16v12H4zM8 21h8m-4-5v5',
 	},
 };
@@ -138,6 +140,7 @@ export const ThemeToggle = Html.component({
 		themeFocused: Schema.Boolean,
 	}),
 	message: ThemeToggleMessage,
+	reads: { provider: I18nProvider },
 }).make({
 	init: () => ({ theme: 'system', themeOpen: false, themeFocused: false }),
 	update: {
@@ -183,7 +186,11 @@ export const ThemeToggle = Html.component({
 		h.div.pipe(css(styles.themeSlot)).children(
 			h.div
 				.pipe(css(styles.themeToggle, model.themeOpen && styles.themeExpanded))
-				.attrs({ role: 'group', 'aria-label': 'Color theme' })
+				.attrs({
+					role: 'group',
+					'aria-label': m.theme({}, { locale: h.reads.provider.locale }),
+					'data-theme-control': '',
+				})
 				.onMount(ObserveTheme())
 				.on('pointerenter', ({ pointerType }) =>
 					pointerType === 'mouse'
@@ -204,8 +211,14 @@ export const ThemeToggle = Html.component({
 							.ref(ThemeButton.at(theme))
 							.attrs({
 								type: 'button',
-								'aria-label': themeOptions[theme].label,
-								title: themeOptions[theme].label,
+								'aria-label': themeOptions[theme].label(
+									{},
+									{ locale: h.reads.provider.locale },
+								),
+								title: themeOptions[theme].label(
+									{},
+									{ locale: h.reads.provider.locale },
+								),
 								'data-theme': theme,
 								'data-collapsed': !model.themeOpen ? '' : undefined,
 								'aria-hidden':

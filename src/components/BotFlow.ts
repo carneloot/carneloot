@@ -3,6 +3,7 @@ import { Html, HtmlSubscription } from '@effect/ui/html';
 import { css } from '@pleat/ui';
 import { Effect, Schema, Stream } from 'effect';
 
+import * as m from '../paraglide/messages.js';
 import {
 	demo,
 	demoMessage,
@@ -12,12 +13,13 @@ import {
 	solidButton,
 } from '../styles/shared.ts';
 import * as styles from './BotFlow.styles.ts';
+import { I18nProvider } from './I18nProvider.ts';
 
 const steps = [
-	['Feeding logged from Telegram', 'grammY handles the message'],
-	['Record saved', 'Drizzle · LibSQL'],
-	['Next reminder scheduled', 'BullMQ job · Redis'],
-	['Reminder sent to the pet’s carers', 'Grouped by carer'],
+	[m.demo_bot_logged, m.demo_bot_grammy],
+	[m.demo_bot_saved, m.demo_bot_database],
+	[m.demo_bot_scheduled, m.demo_bot_queue],
+	[m.demo_bot_sent, m.demo_bot_grouped],
 ];
 const BotFlowMessage = UiSchema.TaggedEnum({
 	ClickedLogFeeding: {},
@@ -34,6 +36,7 @@ export const BotFlow = Html.component({
 		reduced: Schema.Boolean,
 	}),
 	message: BotFlowMessage,
+	reads: { provider: I18nProvider },
 }).make({
 	init: () => ({ run: 0, progress: -1, reduced: false }),
 	update: {
@@ -67,16 +70,17 @@ export const BotFlow = Html.component({
 				),
 			),
 	],
-	view: (h, model) =>
-		h.div
+	view: (h, model) => {
+		const options = { locale: h.reads.provider.locale };
+		return h.div
 			.pipe(css(demo))
 			.attr('id', 'bot-flow')
 			.children(
 				h.div
 					.pipe(css(demoTag))
 					.children(
-						h.span('Simplified illustration'),
-						h.span('Sample run · no real chat data'),
+						h.span(m.demo_illustration({}, options)),
+						h.span(m.demo_bot_caption({}, options)),
 					),
 				h.ol
 					.pipe(css(styles.list))
@@ -96,8 +100,10 @@ export const BotFlow = Html.component({
 													index <= model.progress && styles.completedLabel,
 												),
 											)
-											.children(label),
-										h.span.pipe(css(styles.technology)).children(technology),
+											.children(label({}, options)),
+										h.span
+											.pipe(css(styles.technology))
+											.children(technology({}, options)),
 									),
 								),
 						),
@@ -108,21 +114,25 @@ export const BotFlow = Html.component({
 						.attrs({ id: 'flow-msg', 'aria-live': 'polite' })
 						.children(
 							model.progress === steps.length - 1
-								? 'Done: carers notified.'
+								? m.demo_bot_done({}, options)
 								: model.progress >= 0
-									? `${steps[model.progress][0]}…`
-									: 'Nothing logged yet.',
+									? m.demo_bot_progress(
+											{ step: steps[model.progress][0]({}, options) },
+											options,
+										)
+									: m.demo_bot_idle({}, options),
 						),
 					h.button
 						.pipe(css(solidButton))
 						.attrs({ id: 'flow-go', type: 'button' })
 						.disabled(!h.props.ready)
 						.on('click', BotFlowMessage.ClickedLogFeeding())
-						.children('Log a feeding'),
+						.children(m.demo_bot_log({}, options)),
 				),
 				h.p
 					.pipe(css(mono))
 					.attr('hidden', h.props.ready ? '' : undefined)
-					.children('Enable JavaScript to run the sample.'),
-			),
+					.children(m.demo_bot_javascript({}, options)),
+			);
+	},
 });

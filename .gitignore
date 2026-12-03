@@ -8,3 +8,5 @@ test-results/
 .amp/in/
 .amp/out/
 .amp/portals/
+src/paraglide/
+project.inlang/cache/

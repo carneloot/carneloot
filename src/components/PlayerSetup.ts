@@ -3,6 +3,7 @@ import { Html, HtmlCommand } from '@effect/ui/html';
 import { css } from '@pleat/ui';
 import { Schema } from 'effect';
 
+import * as m from '../paraglide/messages.js';
 import {
 	demo,
 	demoMessage,
@@ -11,6 +12,7 @@ import {
 	mono,
 	muted,
 } from '../styles/shared.ts';
+import { I18nProvider } from './I18nProvider.ts';
 import * as styles from './PlayerSetup.styles.ts';
 
 const players = ['A', 'B', 'C', 'D'];
@@ -28,6 +30,7 @@ export const PlayerSetup = Html.component({
 	props: Schema.Struct({ ready: Schema.Boolean }),
 	model: Schema.Struct({ order: Schema.Array(Schema.String) }),
 	message: PlayerSetupMessage,
+	reads: { provider: I18nProvider },
 }).make({
 	init: () => ({ order: players }),
 	update: {
@@ -51,22 +54,26 @@ export const PlayerSetup = Html.component({
 			);
 		},
 	},
-	view: (h, model) =>
-		h.div
+	view: (h, model) => {
+		const options = { locale: h.reads.provider.locale };
+		return h.div
 			.pipe(css(demo))
 			.attr('id', 'player-setup')
 			.children(
 				h.div
 					.pipe(css(demoTag))
 					.children(
-						h.span('Simplified illustration'),
-						h.span('Modelled on the Mistborn companion’s setup'),
+						h.span(m.demo_illustration({}, options)),
+						h.span(m.demo_player_caption({}, options)),
 					),
 				h.div.pipe(css(demoRow)).children(
-					h.span.pipe(css(mono, muted)).children('Players'),
+					h.span.pipe(css(mono, muted)).children(m.demo_players({}, options)),
 					h.div
 						.pipe(css(styles.segment))
-						.attrs({ role: 'group', 'aria-label': 'Number of players' })
+						.attrs({
+							role: 'group',
+							'aria-label': m.demo_player_count({}, options),
+						})
 						.children(
 							[2, 3, 4].map((count) =>
 								h.button
@@ -85,7 +92,7 @@ export const PlayerSetup = Html.component({
 				),
 				h.ol
 					.pipe(css(styles.list))
-					.attrs({ id: 'pl', 'aria-label': 'Turn order' })
+					.attrs({ id: 'pl', 'aria-label': m.demo_turn_order({}, options) })
 					.children(
 						model.order.map((player, index) =>
 							h.li
@@ -93,7 +100,7 @@ export const PlayerSetup = Html.component({
 								.key(player)
 								.attr('data-pl', player)
 								.children(
-									h.span.children(`Player ${player}`),
+									h.span.children(m.demo_player({ player }, options)),
 									([-1, 1] as const).map((direction) =>
 										h.button
 											.pipe(css(styles.move))
@@ -101,7 +108,10 @@ export const PlayerSetup = Html.component({
 											.attrs({
 												type: 'button',
 												'data-mv': String(direction),
-												'aria-label': `Move player ${player} ${direction === -1 ? 'up' : 'down'}`,
+												'aria-label':
+													direction === -1
+														? m.demo_player_up({ player }, options)
+														: m.demo_player_down({ player }, options),
 											})
 											.disabled(
 												!h.props.ready ||
@@ -123,10 +133,13 @@ export const PlayerSetup = Html.component({
 				h.p
 					.pipe(css(demoMessage))
 					.attrs({ id: 'pl-msg', 'aria-live': 'polite' })
-					.children(`Turn order: ${model.order.join(', ')}.`),
+					.children(
+						m.demo_turn_status({ order: model.order.join(', ') }, options),
+					),
 				h.p
 					.pipe(css(mono))
 					.attr('hidden', h.props.ready ? '' : undefined)
-					.children('Enable JavaScript to try the player setup.'),
-			),
+					.children(m.demo_player_javascript({}, options)),
+			);
+	},
 });

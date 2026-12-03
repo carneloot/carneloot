@@ -29,8 +29,9 @@ Run `pnpm lint:fix` and `pnpm format:fix` to apply fixes. The Oxlint 1.86.0 rule
 
 ## Edit the page
 
-- Edit capability descriptions, technology lists, and links in `src/data/home.ts`.
-- Edit the introduction, layout, and About dialog in `src/pages/HomePage.ts`.
+- Edit translated copy in `messages/en.json` and `messages/pt-BR.json`. Demo copy lives in `messages/demos/`.
+- Edit capability links, technology lists, and their message references in `src/data/home.ts`.
+- Edit the layout and About dialog in `src/pages/HomePage.ts`.
 - Edit rows in `src/components/CapabilityRow.ts` and demos in the other files in `src/components/`. Each Effect UI component owns its Model, Messages, update, and view.
 - Edit component styles in the adjacent `*.styles.ts` files. Shared typography, demo styles, fonts, and resets live in `src/styles/shared.ts`.
 
@@ -41,6 +42,20 @@ Pleat generates atomic CSS from `Style.make` and `Style.when`, applied with `.pi
 Pleat's packages are built from a pinned upstream commit and installed from checked-in archives. See [`vendor/pleat/README.md`](vendor/pleat/README.md) for provenance, checksums, and rebuild commands. A frozen install needs no Pleat checkout or build step.
 
 Vite and Effect UI's `HtmlServerVite` plugin prerender the whole page to `dist/`. `src/entry.server.ts` renders `HomePage` at build time, and `src/main.ts` hydrates the same component in the browser. The deployed site needs no server runtime. Its content, native disclosures, and About section remain readable without JavaScript.
+
+## Edit translations
+
+Add each message to both locale catalogs, then call its generated function from `src/paraglide/messages.js` with an explicit `{ locale }` option. Run `pnpm i18n:compile` to regenerate the functions and types. The `check` and `test` scripts compile them automatically; Vite compiles them during development and builds. Generated files in `src/paraglide/` are gitignored.
+
+`I18nProvider` owns the locale. Components declare `reads: { provider: I18nProvider }` and read `h.reads.provider.locale`. Keep translated strings out of Models so a language change also updates status messages without resetting demo state.
+
+The static page renders in English. After hydration adopts its nodes, `LanguageSwitcher` uses a valid saved `locale` from local storage first. Otherwise, it checks `navigator.languages` in preference order and selects the first supported language. Portuguese variants, including `pt` and `pt-PT`, use `pt-BR`; English variants use `en`. Unsupported preferences fall back to English. Browser detection still works when storage is blocked.
+
+Switching languages updates shared state, the document language, and description metadata without navigation. The choice survives reloads when storage is available. With JavaScript disabled, the English content remains readable and the language controls are hidden.
+
+Paraglide's locale-detection strategy is `baseLocale` because the provider passes the locale to each message explicitly. Do not call the generated global `setLocale` to switch languages.
+
+## Effect UI runtime
 
 Effect UI is experimental. Its snapshot dependency is pinned to upstream commit `9a74c82`, alongside Effect 4.1.6. Read the matching guide in `node_modules/@effect/ui/AGENTS.md` before changing component code. BotFlow uses a scoped Subscription for its timed steps; restarting a run replaces the Subscription, and closing its row unmounts it and cancels pending work. Player reordering uses keyed elements and `HtmlCommand.focus` to keep keyboard focus on an enabled control.
 

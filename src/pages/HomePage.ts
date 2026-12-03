@@ -4,8 +4,11 @@ import { css } from '@pleat/ui';
 import { Schema, Stream } from 'effect';
 
 import { CapabilityRow } from '../components/CapabilityRow.ts';
+import { I18nProvider, Locale } from '../components/I18nProvider.ts';
+import { LanguageSwitcher } from '../components/LanguageSwitcher.ts';
 import { ThemeToggle } from '../components/ThemeToggle.ts';
 import { github, rows, socials } from '../data/home.ts';
+import { m } from '../paraglide/messages.js';
 import { mono } from '../styles/shared.ts';
 import * as styles from './HomePage.styles.ts';
 
@@ -18,10 +21,11 @@ const HomePageMessage = UiSchema.TaggedEnum({
 	ClosedAbout: {},
 });
 
-export const HomePage = Html.component({
-	name: 'HomePage',
+const HomePageContent = Html.component({
+	name: 'HomePageContent',
 	model: Schema.Struct({ ready: Schema.Boolean, aboutOpen: Schema.Boolean }),
 	message: HomePageMessage,
+	reads: { provider: I18nProvider },
 }).make({
 	init: () => ({ ready: false, aboutOpen: false }),
 	update: {
@@ -48,23 +52,24 @@ export const HomePage = Html.component({
 			Stream.succeed(HomePageMessage.HydratedPage()),
 		),
 	],
-	view: (h, model) =>
-		h.div
+	view: (h, model) => {
+		const { locale } = h.reads.provider;
+		return h.div
 			.pipe(css(styles.page))
 			.attr('data-ready', String(model.ready))
 			.children(
 				h.a
 					.pipe(css(styles.skipLink))
 					.attr('href', '#main')
-					.children('Skip to content'),
+					.children(m.skip_content({}, { locale })),
 				h.header.pipe(css(styles.topnav)).children(
 					h.a
 						.pipe(css(styles.brand))
-						.attrs({ href: '/', 'aria-label': 'carneloot home' })
+						.attrs({ href: '/', 'aria-label': m.home_label({}, { locale }) })
 						.children('carneloot'),
 					h.nav
 						.pipe(css(styles.nav))
-						.attr('aria-label', 'Personal links')
+						.attr('aria-label', m.personal_links({}, { locale }))
 						.children(
 							ThemeToggle(h, { props: { ready: model.ready } }),
 							h.a
@@ -74,7 +79,7 @@ export const HomePage = Html.component({
 								.on('click', HomePageMessage.ClickedAbout(), {
 									preventDefault: true,
 								})
-								.children('About'),
+								.children(m.about({}, { locale })),
 							h.a
 								.pipe(css(styles.navLink))
 								.attrs({ href: github, target: '_blank', rel: 'noopener' })
@@ -85,17 +90,13 @@ export const HomePage = Html.component({
 					h.div
 						.pipe(css(styles.lead))
 						.children(
-							h.h1
-								.pipe(css(styles.title))
-								.children(
-									'I’m Matheus. I build software, mostly in TypeScript. Right now, I’m working on Sheetz.',
-								),
+							h.h1.pipe(css(styles.title)).children(m.intro({}, { locale })),
 							h.p
 								.pipe(css(styles.location))
 								.children(
-									'Londrina, Brazil',
+									m.location({}, { locale }),
 									h.br,
-									'Open a row to look around',
+									m.explore_rows({}, { locale }),
 								),
 						),
 					h.section.attr('aria-labelledby', 'building-heading').children(
@@ -105,8 +106,8 @@ export const HomePage = Html.component({
 								h.h2
 									.pipe(css(styles.sectionTitle))
 									.attr('id', 'building-heading')
-									.children('What I’m building'),
-								h.span('Choir software'),
+									.children(m.building_heading({}, { locale })),
+								h.span(m.choir_software({}, { locale })),
 							),
 						h.ul.pipe(css(styles.list)).children(
 							CapabilityRow(h, {
@@ -122,48 +123,53 @@ export const HomePage = Html.component({
 								h.h2
 									.pipe(css(styles.sectionTitle))
 									.attr('id', 'capabilities-heading')
-									.children('What else I build'),
-								h.span('Demos, code and screenshots'),
+									.children(m.other_heading({}, { locale })),
+								h.span(m.demos_caption({}, { locale })),
 							),
 						h.ul.pipe(css(styles.list)).children(
-							rows.slice(1).map((row, index) =>
-								CapabilityRow(h, {
-									key: row.id,
-									props: { index: index + 1, ready: model.ready },
-								}),
-							),
+							rows(locale)
+								.slice(1)
+								.map((row, index) =>
+									CapabilityRow(h, {
+										key: row.id,
+										props: { index: index + 1, ready: model.ready },
+									}),
+								),
 						),
 					),
 				),
 				h.footer.pipe(css(styles.footer)).children(
 					h.span('Matheus Carnelutt · carneloot'),
-					h.ul
-						.pipe(css(styles.socials))
-						.attr('aria-label', 'Elsewhere')
-						.children(
-							socials.map((social) =>
-								h.li.children(
-									h.a
-										.pipe(css(styles.socialLink))
-										.attrs({
-											href: social.url,
-											target: '_blank',
-											rel: 'me noopener',
-											'aria-label': social.name,
-											title: social.name,
-										})
-										.children(
-											h.svg
-												.pipe(css(styles.socialIcon))
-												.attrs({
-													viewBox: '0 0 24 24',
-													'aria-hidden': 'true',
-												})
-												.children(h.path.attr('d', social.icon)),
-										),
+					h.div.pipe(css(styles.footerControls)).children(
+						LanguageSwitcher(h, { props: { ready: model.ready } }),
+						h.ul
+							.pipe(css(styles.socials))
+							.attr('aria-label', m.elsewhere({}, { locale }))
+							.children(
+								socials.map((social) =>
+									h.li.children(
+										h.a
+											.pipe(css(styles.socialLink))
+											.attrs({
+												href: social.url,
+												target: '_blank',
+												rel: 'me noopener',
+												'aria-label': social.name,
+												title: social.name,
+											})
+											.children(
+												h.svg
+													.pipe(css(styles.socialIcon))
+													.attrs({
+														viewBox: '0 0 24 24',
+														'aria-hidden': 'true',
+													})
+													.children(h.path.attr('d', social.icon)),
+											),
+									),
 								),
 							),
-						),
+					),
 				),
 				h.dialog
 					.pipe(css(styles.dialog))
@@ -180,13 +186,13 @@ export const HomePage = Html.component({
 					.children(
 						h.div.pipe(css(styles.dialogBody)).children(
 							h.div.pipe(css(styles.dialogHead)).children(
-								h.span.pipe(css(mono)).children('About'),
+								h.span.pipe(css(mono)).children(m.about({}, { locale })),
 								h.button
 									.pipe(css(styles.close))
 									.attrs({
 										type: 'button',
 										id: 'close-detail',
-										'aria-label': 'Close',
+										'aria-label': m.close({}, { locale }),
 									})
 									.on('click', HomePageMessage.ClickedCloseAbout())
 									.children('×'),
@@ -194,17 +200,31 @@ export const HomePage = Html.component({
 							h.h2
 								.pipe(css(styles.aboutTitle))
 								.attr('id', 'detail-title')
-								.children('Hi, I’m Matheus.'),
+								.children(m.about_title({}, { locale })),
 							h.p
 								.pipe(css(styles.aboutText))
-								.children(
-									'I’m Matheus Carnelutt, a software engineer in Londrina, Brazil. Outside work, I’m building Sheetz and a few smaller tools.',
-								),
+								.children(m.about_body({}, { locale })),
 							h.a
 								.pipe(css(styles.aboutLink))
 								.attrs({ href: github, target: '_blank', rel: 'noopener' })
-								.children('Find me on GitHub ↗'),
+								.children(m.github_profile({}, { locale })),
 						),
 					),
-			),
+			);
+	},
+});
+
+export const HomePage = Html.component({
+	name: 'HomePage',
+	props: Schema.Struct({ initialLocale: Schema.optional(Locale) }),
+	model: Schema.Null,
+	message: Schema.Never,
+}).make({
+	init: () => null,
+	update: ($) => $.model,
+	view: (h) =>
+		I18nProvider(h, {
+			props: h.props,
+			view: () => HomePageContent(h, {}),
+		}),
 });

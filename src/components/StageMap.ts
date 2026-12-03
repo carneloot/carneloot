@@ -3,6 +3,7 @@ import { Html } from '@effect/ui/html';
 import { css } from '@pleat/ui';
 import { Schema } from 'effect';
 
+import * as m from '../paraglide/messages.js';
 import {
 	demo,
 	demoButton,
@@ -11,10 +12,24 @@ import {
 	demoTag,
 	mono,
 } from '../styles/shared.ts';
+import { I18nProvider } from './I18nProvider.ts';
 import * as styles from './StageMap.styles.ts';
 
 const singers = ['S1', 'S2', 'A1', 'A2', 'T1', 'T2', 'B1', 'B2'];
 const startingSeats = ['S1', '', 'A1', '', 'T1', 'B1', '', '', '', '', '', ''];
+const StageStatus = UiSchema.TaggedEnum({
+	Initial: {},
+	Selected: { singer: Schema.String },
+	Cleared: {},
+	PickSinger: {},
+	Returned: { singer: Schema.String },
+	Placed: {
+		singer: Schema.String,
+		row: Schema.Number,
+		position: Schema.Number,
+	},
+	Reset: {},
+});
 const StageMapMessage = UiSchema.TaggedEnum({
 	ClickedSinger: { singer: Schema.String },
 	ClickedSeat: {
@@ -31,57 +46,73 @@ export const StageMap = Html.component({
 	model: Schema.Struct({
 		seats: Schema.Array(Schema.String),
 		selected: Schema.NullOr(Schema.String),
-		message: Schema.String,
+		status: StageStatus,
 	}),
 	message: StageMapMessage,
+	reads: { provider: I18nProvider },
 }).make({
 	init: () => ({
 		seats: startingSeats,
 		selected: null,
-		message: 'Tap a singer, then tap an empty seat.',
+		status: StageStatus.Initial(),
 	}),
 	update: {
 		ClickedSinger: ($, { singer }) => {
 			const selected = $.model.selected === singer ? null : singer;
 			return $.evolve({
 				selected,
-				message: selected
-					? `${selected} selected. Tap an empty seat.`
-					: 'Selection cleared.',
+				status: selected
+					? StageStatus.Selected({ singer: selected })
+					: StageStatus.Cleared(),
 			});
 		},
 		ClickedSeat: ($, { index, row, position }) => {
 			const singer = $.model.seats[index];
 			if (!singer && !$.model.selected)
-				return $.evolve({ message: 'Pick a singer from the tray first.' });
+				return $.evolve({ status: StageStatus.PickSinger() });
 			return $.evolve({
 				seats: (seats) =>
 					seats.map((value, seat) =>
 						seat === index ? (singer ? '' : ($.model.selected ?? '')) : value,
 					),
 				selected: null,
-				message: singer
-					? `${singer} returned to the tray.`
-					: `${$.model.selected} placed in row ${row}, seat ${position}.`,
+				status: singer
+					? StageStatus.Returned({ singer })
+					: StageStatus.Placed({
+							singer: $.model.selected ?? '',
+							row,
+							position,
+						}),
 			});
 		},
 		ClickedReset: ($) =>
 			$.evolve({
 				seats: startingSeats,
 				selected: null,
-				message: 'Back to the starting arrangement.',
+				status: StageStatus.Reset(),
 			}),
 	},
-	view: (h, model) =>
-		h.div
+	view: (h, model) => {
+		const options = { locale: h.reads.provider.locale };
+		const status = StageStatus.match(model.status, {
+			Initial: () => m.demo_stage_initial({}, options),
+			Selected: ({ singer }) => m.demo_stage_selected({ singer }, options),
+			Cleared: () => m.demo_stage_cleared({}, options),
+			PickSinger: () => m.demo_stage_pick({}, options),
+			Returned: ({ singer }) => m.demo_stage_returned({ singer }, options),
+			Placed: ({ singer, row, position }) =>
+				m.demo_stage_placed({ singer, row, position }, options),
+			Reset: () => m.demo_stage_reset_status({}, options),
+		});
+		return h.div
 			.pipe(css(demo))
 			.attr('id', 'stage-map')
 			.children(
 				h.div
 					.pipe(css(demoTag))
 					.children(
-						h.span('Simplified illustration'),
-						h.span('Not the Sheetz editor'),
+						h.span(m.demo_illustration({}, options)),
+						h.span(m.demo_stage_caption({}, options)),
 					),
 				h.div.pipe(css(styles.map)).children(
 					[2, 1, 0].map((row) =>
@@ -99,7 +130,15 @@ export const StageMap = Html.component({
 											type: 'button',
 											'data-seat': String(index),
 											'data-voice': singer[0] ?? '',
-											'aria-label': `Row ${row + 1}, seat ${seat + 1}: ${singer ? `${singer}. Activate to return to the tray` : 'empty'}`,
+											'aria-label': singer
+												? m.demo_stage_occupied(
+														{ row: row + 1, position: seat + 1, singer },
+														options,
+													)
+												: m.demo_stage_empty(
+														{ row: row + 1, position: seat + 1 },
+														options,
+													),
 										})
 										.disabled(!h.props.ready)
 										.on(
@@ -117,11 +156,14 @@ export const StageMap = Html.component({
 					h.span
 						.pipe(css(styles.audience))
 						.attr('aria-hidden', 'true')
-						.children('Audience'),
+						.children(m.demo_stage_audience({}, options)),
 				),
 				h.div
 					.pipe(css(styles.tray))
-					.attrs({ role: 'group', 'aria-label': 'Unplaced singers' })
+					.attrs({
+						role: 'group',
+						'aria-label': m.demo_stage_unplaced({}, options),
+					})
 					.children(
 						singers.map((singer) =>
 							h.button
@@ -131,7 +173,7 @@ export const StageMap = Html.component({
 									type: 'button',
 									'data-chip': singer,
 									'data-voice': singer[0],
-									'aria-label': `Singer ${singer}`,
+									'aria-label': m.demo_stage_singer({ singer }, options),
 									'aria-pressed': model.selected === singer ? 'true' : 'false',
 								})
 								.attr('hidden', model.seats.includes(singer) ? '' : undefined)
@@ -148,16 +190,23 @@ export const StageMap = Html.component({
 									? ''
 									: undefined,
 							)
-							.children('Everyone is placed.'),
+							.children(m.demo_stage_everyone({}, options)),
 					),
 				h.div
 					.pipe(css(styles.legend))
 					.attr('aria-hidden', 'true')
 					.children(
-						['Soprano', 'Alto', 'Tenor', 'Bass'].map((voice) =>
+						(
+							[
+								['S', m.demo_stage_soprano],
+								['A', m.demo_stage_alto],
+								['T', m.demo_stage_tenor],
+								['B', m.demo_stage_bass],
+							] as const
+						).map(([voice, label]) =>
 							h.span.children(
-								h.i.pipe(css(styles.dot)).attr('data-voice', voice[0]),
-								voice,
+								h.i.pipe(css(styles.dot)).attr('data-voice', voice),
+								label({}, options),
 							),
 						),
 					),
@@ -167,17 +216,18 @@ export const StageMap = Html.component({
 						h.p
 							.pipe(css(demoMessage))
 							.attrs({ id: 'sm-msg', 'aria-live': 'polite' })
-							.children(model.message),
+							.children(status),
 						h.button
 							.pipe(css(demoButton))
 							.attrs({ id: 'sm-reset', type: 'button' })
 							.disabled(!h.props.ready)
 							.on('click', StageMapMessage.ClickedReset())
-							.children('Reset'),
+							.children(m.demo_stage_reset({}, options)),
 					),
 				h.p
 					.pipe(css(mono))
 					.attr('hidden', h.props.ready ? '' : undefined)
-					.children('Enable JavaScript to try the stage-map illustration.'),
-			),
+					.children(m.demo_stage_javascript({}, options)),
+			);
+	},
 });

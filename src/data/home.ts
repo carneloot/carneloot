@@ -1,3 +1,6 @@
+import { m } from '../paraglide/messages.js';
+import type { Locale } from '../paraglide/runtime.js';
+
 export const github = 'https://github.com/carneloot';
 
 // Icon paths from Simple Icons (CC0), on a 24×24 viewBox.
@@ -29,114 +32,112 @@ export const socials = [
 	},
 ];
 
-export const rows = [
+export const rows = (locale: Locale) => [
 	{
 		id: 'sheetz',
 		name: 'Sheetz',
-		subtitle: 'Scores, recordings and repertoires for choirs',
-		metadata: ['Choir software', 'Open to everyone'],
+		subtitle: m.sheetz_subtitle({}, { locale }),
+		metadata: [m.choir_software({}, { locale }), m.sheetz_open({}, { locale })],
 		color: 'oklch(.58 .15 32)',
 		tint: 'oklch(.9 .05 40)',
-		hint: 'Open to everyone',
-		description:
-			'I’m building Sheetz to help choir directors organize scores, recordings and repertoires. Singers get a link and can open it without an account. I’m also working on an editor for arranging singers on stage.',
-		technologies:
-			'TypeScript · React 19 · TanStack Start, Router, Query · Convex with Confect · Effect · Cloudflare via Alchemy · Astro for usesheetz.com',
+		hint: m.sheetz_open({}, { locale }),
+		description: m.sheetz_description({}, { locale }),
+		technologies: m.sheetz_technologies({}, { locale }),
 		links: [
-			{ name: 'Visit usesheetz.com', url: 'https://usesheetz.com', status: '' },
+			{
+				name: m.sheetz_visit({}, { locale }),
+				url: 'https://usesheetz.com',
+				status: '',
+			},
 		],
 	},
 	{
 		id: 'applications',
-		name: 'Interactive applications',
-		subtitle: 'Interfaces for touch, pointer and keyboard',
+		name: m.apps_name({}, { locale }),
+		subtitle: m.apps_subtitle({}, { locale }),
 		metadata: ['React · TanStack', 'Effect UI · atom-react'],
 		color: 'oklch(.5 .1 230)',
 		tint: 'oklch(.91 .04 230)',
-		hint: 'Try the setup demo',
-		description:
-			'Set up a board game on one iPad. Split a restaurant bill by what each person ordered, then request their share via PIX. My Mistborn companion and Divide Aqui are two examples of the apps I build.',
+		hint: m.apps_hint({}, { locale }),
+		description: m.apps_description({}, { locale }),
 		technologies:
 			'React · TanStack Router · Effect atom-react · Effect UI · Effect Schema',
 		links: [
 			{
-				name: 'Mistborn companion',
+				name: m.mistborn_name({}, { locale }),
 				url: 'https://mistborn.carneloot.com',
-				status: 'Live',
+				status: m.live({}, { locale }),
 			},
 			{
 				name: 'Divide Aqui',
 				url: `${github}/divideaqui`,
-				status: 'Public source',
+				status: m.public_source({}, { locale }),
 			},
 		],
 	},
 	{
 		id: 'bots',
-		name: 'Bots & background jobs',
-		subtitle: 'Telegram messages, scheduled jobs and reminders',
+		name: m.bots_name({}, { locale }),
+		subtitle: m.bots_subtitle({}, { locale }),
 		metadata: ['Bun · grammY', 'BullMQ · Redis · LibSQL'],
 		color: 'oklch(.52 .12 280)',
 		tint: 'oklch(.9 .04 280)',
-		hint: 'Run a sample feeding',
-		description:
-			'Send a Telegram message when you feed a pet. The bot saves it and schedules a reminder for the people looking after them. I built the message handlers and background jobs, with OpenTelemetry traces to follow a request through the services.',
+		hint: m.bots_hint({}, { locale }),
+		description: m.bots_description({}, { locale }),
 		technologies:
 			'Bun · grammY · BullMQ · Redis · Drizzle · LibSQL · Effect · OpenTelemetry',
 		links: [
 			{
 				name: 'Carneloot-bot',
 				url: `${github}/carneloot-bot`,
-				status: 'Public source',
+				status: m.public_source({}, { locale }),
 			},
 		],
 	},
 	{
 		id: 'infrastructure',
-		name: 'Infrastructure in code',
-		subtitle: 'Databases and deployments declared in TypeScript',
+		name: m.infra_name({}, { locale }),
+		subtitle: m.infra_subtitle({}, { locale }),
 		metadata: ['Alchemy · Cloudflare', 'Workers · D1'],
 		color: 'oklch(.56 .14 55)',
 		tint: 'oklch(.92 .05 70)',
-		hint: 'Real excerpt, abridged',
-		description:
-			'I define the app, its database and their connection in TypeScript, then deploy them together with Alchemy. This excerpt creates the Cloudflare D1 database for my Steam organizer. I use Alchemy to deploy Sheetz and the Ledger too.',
+		hint: m.infra_hint({}, { locale }),
+		description: m.infra_description({}, { locale }),
 		technologies: 'Alchemy · Cloudflare Workers · D1 · Effect',
 		links: [
 			{
-				name: 'Steam organizer source',
+				name: m.steam_source({}, { locale }),
 				url: `${github}/steam-organizer`,
-				status: 'Private app · public source',
+				status: m.private_app({}, { locale }),
 			},
-			{ name: 'Sheetz', status: 'Private repository' },
+			{ name: 'Sheetz', status: m.private_repo({}, { locale }) },
 			{
 				name: 'The Wayfarer’s Ledger',
 				url: 'https://bg3.carneloot.com',
-				status: 'Live',
+				status: m.live({}, { locale }),
 			},
 		],
 	},
 	{
 		id: 'websites',
-		name: 'Websites & guides',
-		subtitle: 'Pages built to stay open beside the game',
-		metadata: ['Astro', 'Guides · product pages'],
+		name: m.websites_name({}, { locale }),
+		subtitle: m.websites_subtitle({}, { locale }),
+		metadata: ['Astro', m.websites_metadata({}, { locale })],
 		color: 'oklch(.52 .1 165)',
 		tint: 'oklch(.91 .05 165)',
-		hint: 'Real screenshot',
-		description:
-			'The Wayfarer’s Ledger turns Baldur’s Gate 3 builds into level-by-level guides and equipment checklists you can tick off while you play. I also use Astro for Sheetz’s public site.',
+		hint: m.websites_hint({}, { locale }),
+		description: m.websites_description({}, { locale }),
 		technologies: 'Astro',
 		links: [
 			{
 				name: 'The Wayfarer’s Ledger',
 				url: 'https://bg3.carneloot.com/builds/light-cleric/',
-				status: 'Live · bg3.carneloot.com',
+				status: m.ledger_live({}, { locale }),
 			},
 			{
 				name: 'usesheetz.com',
 				url: 'https://usesheetz.com',
-				status: 'Astro site',
+				status: m.astro_site({}, { locale }),
 			},
 		],
 	},

@@ -1,3 +1,4 @@
+import { Html } from '@effect/ui/html';
 import {
 	HtmlLocator,
 	HtmlPlay,
@@ -5,13 +6,48 @@ import {
 } from '@effect/ui/html/testing';
 import { Locator, TestHost } from '@effect/ui/testing';
 import { expect, it } from '@effect/vitest';
-import { Effect, Layer } from 'effect';
+import { Effect, Layer, Match, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
 
 import { BotFlow } from '../src/components/BotFlow.ts';
+import { I18nProvider } from '../src/components/I18nProvider.ts';
+import { LanguageSwitcher } from '../src/components/LanguageSwitcher.ts';
 import { PlayerSetup } from '../src/components/PlayerSetup.ts';
 import { StageMap } from '../src/components/StageMap.ts';
 import { HomePage } from '../src/pages/HomePage.ts';
+
+const LocalizedDemo = Html.component({
+	name: 'LocalizedDemo',
+	props: Schema.Struct({
+		demo: Schema.Literals(['stage', 'players', 'bot']),
+	}),
+	model: Schema.Null,
+	message: Schema.Never,
+}).make({
+	init: () => null,
+	update: ($) => $.model,
+	view: (h) =>
+		I18nProvider(h, {
+			key: 'locale',
+			props: {},
+			view: () =>
+				h.div(
+					LanguageSwitcher(h, { key: 'language', props: { ready: true } }),
+					Match.value(h.props.demo).pipe(
+						Match.when('stage', () =>
+							StageMap(h, { key: 'stage', props: { ready: true } }),
+						),
+						Match.when('players', () =>
+							PlayerSetup(h, { key: 'players', props: { ready: true } }),
+						),
+						Match.when('bot', () =>
+							BotFlow(h, { key: 'bot', props: { ready: true } }),
+						),
+						Match.exhaustive,
+					),
+				),
+		}),
+});
 
 it.layer(Layer.merge(TestHost.layer(), TestMediaQueries.layer), {
 	buildPerTest: true,
@@ -20,7 +56,7 @@ it.layer(Layer.merge(TestHost.layer(), TestMediaQueries.layer), {
 		'places, returns and resets a singer through the rendered controls',
 		() =>
 			Effect.gen(function* () {
-				const play = yield* HtmlPlay.make(StageMap, { ready: true });
+				const play = yield* HtmlPlay.make(LocalizedDemo, { demo: 'stage' });
 				const singer = HtmlLocator.role('button', { name: 'Singer S2' });
 				const seat = Locator.attr('data-seat', '1');
 				yield* play.click(singer);
@@ -49,10 +85,49 @@ it.layer(Layer.merge(TestHost.layer(), TestMediaQueries.layer), {
 	);
 
 	it.effect(
+		'translates stage status without resetting placement or selection',
+		() =>
+			Effect.gen(function* () {
+				const play = yield* HtmlPlay.make(LocalizedDemo, { demo: 'stage' });
+				const seat = Locator.attr('data-seat', '1');
+				const status = Locator.attr('id', 'sm-msg');
+				yield* play.click(HtmlLocator.role('button', { name: 'Singer S2' }));
+				yield* play.click(seat);
+				yield* play.expect(status).toHaveText('S2 placed in row 1, seat 2.');
+				yield* play.click(
+					HtmlLocator.role('button', { name: 'Português do Brasil' }),
+				);
+				yield* play.expect(seat).toHaveText('S2');
+				yield* play.expect(seat).toHaveAttribute('data-voice', 'S');
+				yield* play
+					.expect(seat)
+					.toHaveAttribute(
+						'aria-label',
+						'Fileira 1, assento 2: S2. Ative para devolver à bandeja',
+					);
+				yield* play
+					.expect(HtmlLocator.role('button', { name: 'Cantor S2' }))
+					.toBeAbsent();
+				yield* play
+					.expect(status)
+					.toHaveText('S2 posicionado na fileira 1, assento 2.');
+				yield* play.click(HtmlLocator.role('button', { name: 'Cantor A2' }));
+				yield* play.click(HtmlLocator.role('button', { name: 'English' }));
+				yield* play.expect(seat).toHaveText('S2');
+				yield* play
+					.expect(HtmlLocator.role('button', { name: 'Singer A2' }))
+					.toHaveAttribute('aria-pressed', 'true');
+				yield* play
+					.expect(status)
+					.toHaveText('A2 selected. Tap an empty seat.');
+			}),
+	);
+
+	it.effect(
 		'keeps player boundaries, ordering and focus correct when the count changes',
 		() =>
 			Effect.gen(function* () {
-				const play = yield* HtmlPlay.make(PlayerSetup, { ready: true });
+				const play = yield* HtmlPlay.make(LocalizedDemo, { demo: 'players' });
 				yield* play
 					.expect(HtmlLocator.role('button', { name: 'Move player A up' }))
 					.toBeDisabled();
@@ -113,7 +188,7 @@ it.layer(Layer.merge(TestHost.layer(), TestMediaQueries.layer), {
 		'runs reminder steps on the clock and restarts without an old run advancing it',
 		() =>
 			Effect.gen(function* () {
-				const play = yield* HtmlPlay.make(BotFlow, { ready: true });
+				const play = yield* HtmlPlay.make(LocalizedDemo, { demo: 'bot' });
 				const status = Locator.attr('id', 'flow-msg');
 				yield* play.click('Log a feeding');
 				yield* TestClock.adjust('119 millis');
@@ -157,7 +232,7 @@ it.layer(Layer.merge(TestHost.layer(), TestMediaQueries.layer), {
 		'finishes immediately with reduced motion, including a preference change mid-run',
 		() =>
 			Effect.gen(function* () {
-				const play = yield* HtmlPlay.make(BotFlow, { ready: true });
+				const play = yield* HtmlPlay.make(LocalizedDemo, { demo: 'bot' });
 				yield* play.click('Log a feeding');
 				yield* TestMediaQueries.set('(prefers-reduced-motion: reduce)', true);
 				yield* play

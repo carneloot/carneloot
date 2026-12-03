@@ -7,7 +7,7 @@ import { Sheet } from '@pleat/core';
 import { withPleat } from '@pleat/ui/server';
 import { Effect } from 'effect';
 import { TestClock } from 'effect/testing';
-import { beforeEach } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 
 import { HomePage } from '../src/pages/HomePage.ts';
 
@@ -21,7 +21,92 @@ beforeEach(() => {
 	localStorage.clear();
 });
 
+afterEach(() => vi.restoreAllMocks());
+
 it.layer(TestHost.layer())('Server rendering', (it) => {
+	it.effect('renders each locale without leaking it into another render', () =>
+		Effect.gen(function* () {
+			const portuguese = yield* HtmlServer.renderToHtml(
+				HomePage,
+				{ initialLocale: 'pt-BR' },
+				{ budget: 0 },
+			);
+			const english = yield* HtmlServer.renderToHtml(
+				HomePage,
+				{},
+				{ budget: 0 },
+			);
+			expect(portuguese.html).toContain('Sou o Matheus.');
+			expect(portuguese.html).toContain('Aberto a todos');
+			expect(portuguese.html).toContain('Cantor S2');
+			expect(portuguese.html).toContain('Ative o JavaScript');
+			expect(portuguese.head).toContain('pt_BR');
+			expect(english.html).toContain('I’m Matheus.');
+			expect(english.html).not.toContain('Sou o Matheus.');
+		}),
+	);
+
+	for (const [saved, languages, locale, blocked] of [
+		['pt-BR', ['en-US'], 'pt-BR', false],
+		['en', ['pt-BR'], 'en', false],
+		[null, ['fr-FR', 'pt-BR', 'en-US'], 'pt-BR', false],
+		[null, ['en-GB', 'pt-BR'], 'en', false],
+		[null, ['pt'], 'pt-BR', false],
+		[null, ['PT-pt', 'en'], 'pt-BR', false],
+		['unsupported', ['pt-BR'], 'pt-BR', false],
+		[null, ['fr-FR', 'de-DE'], 'en', false],
+		[null, ['pt-BR'], 'pt-BR', true],
+	] as const) {
+		it.effect(
+			`hydrates before resolving locale: saved ${saved}, browser ${languages.join(',')}, blocked storage ${blocked}`,
+			() =>
+				Effect.gen(function* () {
+					vi.spyOn(navigator, 'languages', 'get').mockReturnValue(languages);
+					if (saved !== null) localStorage.setItem('locale', saved);
+					if (blocked)
+						vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+							throw new DOMException('Storage blocked', 'SecurityError');
+						});
+					const rendered = yield* HtmlServer.renderToHtml(
+						HomePage,
+						{},
+						{ budget: 0 },
+					);
+					document.body.innerHTML = rendered.html;
+					const heading = document.querySelector('h1');
+					expect(heading?.textContent).toContain('I’m Matheus.');
+					const root = yield* HtmlHydrate.hydrateEffect(
+						HomePage,
+						{},
+						document.body,
+						rendered.state,
+					).pipe(Effect.provide(BrowserHost.layer()));
+					yield* TestHost.settle;
+					yield* root.adopted;
+					expect(document.querySelector('h1')).toBe(heading);
+					expect(heading?.textContent).toContain(
+						locale === 'pt-BR' ? 'Sou o Matheus.' : 'I’m Matheus.',
+					);
+					expect(document.documentElement.lang).toBe(locale);
+					const description = document.querySelector(
+						'meta[name="description"]',
+					);
+					expect(description?.getAttribute('content')).toContain(
+						locale === 'pt-BR' ? 'Sou o Matheus,' : 'I’m Matheus,',
+					);
+					const english = document.querySelector('[data-locale="en"]');
+					if (!(english instanceof HTMLButtonElement))
+						throw new Error('Missing English button');
+					english.click();
+					yield* TestHost.settle;
+					if (!blocked) expect(localStorage.getItem('locale')).toBe('en');
+					expect(heading?.textContent).toContain('I’m Matheus.');
+					expect(document.documentElement.lang).toBe('en');
+					expect(english.getAttribute('aria-pressed')).toBe('true');
+				}),
+		);
+	}
+
 	it.effect(
 		'restores the saved theme control and persists theme changes after hydration',
 		() =>

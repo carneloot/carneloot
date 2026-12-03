@@ -115,6 +115,12 @@ export const footer = mono.pipe(
 	),
 	Style.when(narrow, { flexDirection: 'column', alignItems: 'start', gap: 0 }),
 );
+export const footerControls = Style.make({
+	display: 'flex',
+	alignItems: 'center',
+	gap: 16,
+	flexWrap: 'wrap',
+}).pipe(Style.when(narrow, { gap: 8 }));
 export const socials = Style.make({
 	listStyle: 'none',
 	padding: 0,
