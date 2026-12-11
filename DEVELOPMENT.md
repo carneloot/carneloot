@@ -57,7 +57,7 @@ Paraglide's locale-detection strategy is `baseLocale` because the provider passe
 
 ## Effect UI runtime
 
-Effect UI is experimental. Its snapshot dependency is pinned to upstream commit `9a74c82`, alongside Effect 4.1.6. Read the matching guide in `node_modules/@effect/ui/AGENTS.md` before changing component code. BotFlow uses a scoped Subscription for its timed steps; restarting a run replaces the Subscription, and closing its row unmounts it and cancels pending work. Player reordering uses keyed elements and `HtmlCommand.focus` to keep keyboard focus on an enabled control.
+Effect UI is experimental. Its snapshot dependency is pinned to upstream commit `9a74c82`, alongside Effect 4.2.1. Read the matching guide in `node_modules/@effect/ui/AGENTS.md` before changing component code. BotFlow uses a scoped Subscription for its timed steps; restarting a run replaces the Subscription, and closing its row unmounts it and cancels pending work. Player reordering uses keyed elements and `HtmlCommand.focus` to keep keyboard focus on an enabled control.
 
 ## Deploy to Cloudflare
 

@@ -18,21 +18,21 @@
 		"deploy": "pnpm check && alchemy deploy --stage production"
 	},
 	"dependencies": {
-		"@effect/platform-browser": "4.1.6",
+		"@effect/platform-browser": "4.2.1",
 		"@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@9a74c82",
 		"@pleat/core": "file:vendor/pleat/a732e0b1a264ea45f9e538d51ee2aa1c29842e09/pleat-core-0.2.0.tgz",
 		"@pleat/ui": "file:vendor/pleat/a732e0b1a264ea45f9e538d51ee2aa1c29842e09/pleat-ui-0.2.0.tgz",
-		"effect": "4.1.6"
+		"effect": "4.2.1"
 	},
 	"devDependencies": {
-		"@alchemy.run/cloudflare": "2.0.0-beta.87",
-		"@effect/platform-bun": "4.1.6",
-		"@effect/platform-node": "4.1.6",
-		"@effect/vitest": "4.1.6",
+		"@alchemy.run/cloudflare": "2.0.0-beta.88",
+		"@effect/platform-bun": "4.2.1",
+		"@effect/platform-node": "4.2.1",
+		"@effect/vitest": "4.2.1",
 		"@inlang/paraglide-js": "3.2.2",
 		"@oxlint/plugins": "1.86.0",
 		"@types/node": "^22.20.7",
-		"alchemy": "2.0.0-beta.87",
+		"alchemy": "2.0.0-beta.88",
 		"jsdom": "31.0.1",
 		"oxfmt": "0.71.0",
 		"oxlint": "1.86.0",
