@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      adopt:
+        description: Adopt existing Cloudflare resources into a fresh state store
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,9 +44,10 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ADOPT_FLAG: ${{ inputs.adopt && '--adopt' || '' }}
         run: |
           if [[ -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$CLOUDFLARE_API_TOKEN" ]]; then
             echo '::error::Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in GitHub Actions secrets.'
             exit 1
           fi
-          pnpm run deploy --yes --no-input
+          pnpm run deploy --yes --no-input $ADOPT_FLAG
