@@ -1,3 +1,4 @@
+import { Clipboard } from '@effect/platform-browser';
 import { Html } from '@effect/ui/html';
 import {
 	HtmlLocator,
@@ -49,9 +50,12 @@ const LocalizedDemo = Html.component({
 		}),
 });
 
-it.layer(Layer.merge(TestHost.layer(), TestMediaQueries.layer), {
-	buildPerTest: true,
-})('Homepage interactions', (it) => {
+it.layer(
+	Layer.mergeAll(TestHost.layer(), TestMediaQueries.layer, Clipboard.layer),
+	{
+		buildPerTest: true,
+	},
+)('Homepage interactions', (it) => {
 	it.effect(
 		'places, returns and resets a singer through the rendered controls',
 		() =>
@@ -265,6 +269,52 @@ it.layer(Layer.merge(TestHost.layer(), TestMediaQueries.layer), {
 			yield* play.expect(dialog).toBeAbsent();
 			yield* play.expect(about).toBeFocused();
 		}),
+	);
+
+	it.effect(
+		'copies the email address and clears the status two seconds after the latest copy',
+		() => {
+			const copied: Array<string> = [];
+			let fail = false;
+			const fakeClipboard = Clipboard.make({
+				read: Effect.die('unused'),
+				readString: Effect.die('unused'),
+				write: () => Effect.die('unused'),
+				writeString: (text) =>
+					fail
+						? Effect.fail(
+								new Clipboard.ClipboardError({
+									message: 'Denied',
+									cause: null,
+								}),
+							)
+						: Effect.sync(() => {
+								copied.push(text);
+							}),
+			});
+			return Effect.gen(function* () {
+				const play = yield* HtmlPlay.make(HomePage, {});
+				const copy = HtmlLocator.role('button', { name: 'Copy email address' });
+				const status = HtmlLocator.role('status');
+				yield* play
+					.expect(HtmlLocator.role('link', { name: 'matheus@carneloot.com' }))
+					.toHaveAttribute('href', 'mailto:matheus@carneloot.com');
+				yield* play.click(copy);
+				yield* play.expect(status).toHaveText('Copied');
+				expect(copied).toEqual(['matheus@carneloot.com']);
+				yield* TestClock.adjust('1500 millis');
+				yield* play.click(copy);
+				yield* TestClock.adjust('1500 millis');
+				yield* play.expect(status).toHaveText('Copied');
+				yield* TestClock.adjust('500 millis');
+				yield* play.expect(status).toHaveText('');
+				fail = true;
+				yield* play.click(copy);
+				yield* play
+					.expect(status)
+					.toHaveText('Couldn’t copy. Select the address instead.');
+			}).pipe(Effect.provideService(Clipboard.Clipboard, fakeClipboard));
+		},
 	);
 
 	it.effect(

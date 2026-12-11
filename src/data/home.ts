@@ -2,6 +2,7 @@ import { m } from '../paraglide/messages.js';
 import type { Locale } from '../paraglide/runtime.js';
 
 export const github = 'https://github.com/carneloot';
+export const email = 'matheus@carneloot.com';
 
 // Icon paths from Simple Icons (CC0), on a 24×24 viewBox.
 export const socials = [

@@ -4,10 +4,11 @@ import { css } from '@pleat/ui';
 import { Schema, Stream } from 'effect';
 
 import { CapabilityRow } from '../components/CapabilityRow.ts';
+import { CopyEmail } from '../components/CopyEmail.ts';
 import { I18nProvider, Locale } from '../components/I18nProvider.ts';
 import { LanguageSwitcher } from '../components/LanguageSwitcher.ts';
 import { ThemeToggle } from '../components/ThemeToggle.ts';
-import { github, rows, socials } from '../data/home.ts';
+import { email, github, rows, socials } from '../data/home.ts';
 import { m } from '../paraglide/messages.js';
 import { mono } from '../styles/shared.ts';
 import * as styles from './HomePage.styles.ts';
@@ -82,6 +83,10 @@ const HomePageContent = Html.component({
 								.children(m.about({}, { locale })),
 							h.a
 								.pipe(css(styles.navLink))
+								.attr('href', '#contact')
+								.children(m.contact({}, { locale })),
+							h.a
+								.pipe(css(styles.navLink))
 								.attrs({ href: github, target: '_blank', rel: 'noopener' })
 								.children('GitHub ↗'),
 						),
@@ -137,6 +142,35 @@ const HomePageContent = Html.component({
 								),
 						),
 					),
+					h.section
+						.attrs({ id: 'contact', 'aria-labelledby': 'contact-heading' })
+						.children(
+							h.div
+								.pipe(css(styles.section))
+								.children(
+									h.h2
+										.pipe(css(styles.sectionTitle))
+										.attr('id', 'contact-heading')
+										.children(m.contact_heading({}, { locale })),
+									h.span(m.contact_caption({}, { locale })),
+								),
+							h.div
+								.pipe(css(styles.contact))
+								.children(
+									h.p
+										.pipe(css(styles.contactText))
+										.children(m.contact_body({}, { locale })),
+									h.div
+										.pipe(css(styles.contactRow))
+										.children(
+											h.a
+												.pipe(css(styles.email))
+												.attr('href', `mailto:${email}`)
+												.children(email),
+											CopyEmail(h, { props: { email, ready: model.ready } }),
+										),
+								),
+						),
 				),
 				h.footer.pipe(css(styles.footer)).children(
 					h.span('Matheus Carnelutt · carneloot'),

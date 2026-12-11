@@ -41,7 +41,7 @@ export const nav = Style.make({
 }).pipe(
 	Style.when(narrow, {
 		display: 'grid',
-		gridTemplateColumns: 'auto auto',
+		gridTemplateColumns: 'repeat(3, auto)',
 		gap: '8px 12px',
 	}),
 );
@@ -101,6 +101,32 @@ export const list = Style.make({
 	maxWidth: 1200,
 	borderTop: '2px solid currentColor',
 });
+export const contact = Style.make({
+	maxWidth: 1200,
+	margin: '0 auto',
+	padding: '24px 10px 28px',
+	borderTop: '2px solid currentColor',
+	borderBottom: `1px solid ${border}`,
+	display: 'grid',
+	gap: 14,
+}).pipe(Style.when(narrow, { padding: '20px 4px 24px' }));
+export const contactText = Style.make({ color: mute, maxWidth: '52ch' });
+export const contactRow = Style.make({
+	display: 'flex',
+	alignItems: 'center',
+	gap: '8px 20px',
+	flexWrap: 'wrap',
+});
+export const email = Style.make({
+	fontSize: 'clamp(22px, 2.4vw, 32px)',
+	lineHeight: 1.2,
+	letterSpacing: '-0.02em',
+	fontWeight: 500,
+	overflowWrap: 'anywhere',
+	textDecorationColor: 'color-mix(in oklch, currentColor 35%, transparent)',
+	textDecorationThickness: 1,
+	textUnderlineOffset: 6,
+}).pipe(Style.when(hover, { textDecorationColor: 'currentColor' }));
 export const footer = mono.pipe(
 	Style.merge(
 		Style.make({

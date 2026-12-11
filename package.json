@@ -18,6 +18,7 @@
 		"deploy": "pnpm check && alchemy deploy --stage production"
 	},
 	"dependencies": {
+		"@effect/platform-browser": "4.1.6",
 		"@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@9a74c82",
 		"@pleat/core": "file:vendor/pleat/a732e0b1a264ea45f9e538d51ee2aa1c29842e09/pleat-core-0.2.0.tgz",
 		"@pleat/ui": "file:vendor/pleat/a732e0b1a264ea45f9e538d51ee2aa1c29842e09/pleat-ui-0.2.0.tgz",

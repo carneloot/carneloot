@@ -1,3 +1,4 @@
+import { Clipboard } from '@effect/platform-browser';
 import { HtmlHydrate } from '@effect/ui/html';
 import { Effect, Layer } from 'effect';
 
@@ -14,4 +15,4 @@ const Main = HtmlHydrate.hydrate(
 	root,
 	JSON.parse(state.textContent),
 );
-Layer.launch(Main).pipe(Effect.runFork);
+Layer.launch(Main.pipe(Layer.provide(Clipboard.layer))).pipe(Effect.runFork);
