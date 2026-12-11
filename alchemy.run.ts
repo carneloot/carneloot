@@ -6,7 +6,9 @@ export default Alchemy.Stack(
 	'carneloot-home',
 	{
 		providers: Cloudflare.providers(),
-		state: Cloudflare.state(),
+		// Own store instead of the account-wide default, so other projects'
+		// Alchemy versions can't upgrade it out from under this one.
+		state: Cloudflare.state({ workerName: 'carneloot-home-state' }),
 	},
 	Effect.gen(function* () {
 		const site = yield* Cloudflare.Website.StaticSite('Website', {
